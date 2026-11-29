@@ -75,6 +75,27 @@ img{display:block;max-width:100%}
 .btn.w{background:#fff;color:var(--ink);border-color:#fff}
 .btn.o{background:#fff;color:var(--ink);border-color:var(--line)}
 .btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+/* 29-nov: portada Cyber Monday de Darc Sport con contrarreloj en vivo (se quita sola al llegar a 0) */
+.sl.cm{align-items:center;justify-content:center;background:#0b0b0c}
+.sl.cm::after{background:radial-gradient(ellipse at center,rgba(0,0,0,.15),rgba(0,0,0,.55))}
+.sl.cm>img{opacity:1}
+.cm .cmin{position:relative;z-index:1;text-align:center;padding:14px 12px 30px;width:100%}
+/* alto: en compu la portada mide máx. 520 px, por eso todo se ajusta también al alto (vh) */
+.cm .lobo{width:clamp(48px,min(9vw,10vh),96px);height:auto;display:block;margin:0 auto 10px}
+.cm .t1{font:900 clamp(26px,min(6.2vw,7.5vh),64px)/1 'Arial Black','Arial Bold',Arial,sans-serif;margin:0;letter-spacing:.01em}
+.cm .t2{font:900 clamp(22px,min(5.2vw,6.3vh),54px)/1.05 'Arial Black','Arial Bold',Arial,sans-serif;margin:2px 0 10px;color:#CE182C}
+.cm .t25{font:900 clamp(20px,min(4.2vw,5.2vh),44px)/1 'Arial Black','Arial Bold',Arial,sans-serif;color:#CE182C;margin:0 0 4px}
+.cm .t4{font:400 clamp(10px,1.2vw,13px)/1.2 Arial,sans-serif;color:#a7a7ab;margin:0 0 12px}
+.cm .t3{font:700 clamp(11px,1.5vw,16px)/1 Arial,sans-serif;letter-spacing:.32em;color:#b9b9bd;margin:0 0 8px;padding-left:.32em}
+.cm .rel{display:flex;justify-content:center;align-items:flex-start;gap:clamp(6px,1.6vw,22px);margin:0 0 16px}
+.cm .rel div{min-width:clamp(48px,8vw,96px)}
+.cm .rel b{display:block;font:400 clamp(30px,min(6vw,7.5vh),70px)/1 'Times New Roman',Times,Georgia,serif;font-variant-numeric:tabular-nums}
+.cm .rel small{display:block;margin:6px 0 0;font:700 clamp(9px,1.1vw,13px)/1 Arial,sans-serif;letter-spacing:.08em;color:#a7a7ab;opacity:1}
+.cm .rel i{font:700 clamp(20px,3vw,36px)/1 Arial,sans-serif;color:#8d8d92;font-style:normal;padding-top:.35em}
+.cm .vb{all:unset;cursor:pointer;display:inline-block;border:2px solid #fff;background:#000;color:#fff;font:700 clamp(12px,1.4vw,16px)/1 Arial,sans-serif;letter-spacing:.32em;padding:14px 18px 14px calc(18px + .32em)}
+.cm .fw{position:absolute;right:12px;bottom:10px;z-index:1;font:700 10px/1 Arial,sans-serif;letter-spacing:.06em;color:rgba(255,255,255,.55)}
+@media(max-width:700px){ .cm .cmin{padding-bottom:36px} .cm .fw{display:none} }
+@media(min-width:701px){ .cm .cmin{padding:8px 12px 24px} .cm .lobo{width:clamp(44px,7vh,80px);margin-bottom:6px} .cm .t2{margin-bottom:6px} .cm .rel{margin-bottom:10px} .cm .rel small{margin-top:4px} .cm .vb{padding-top:11px;padding-bottom:11px} }
 /* 18-nov: cuenta regresiva BF, botón de WhatsApp flotante y franja de confianza */
 .cdbf{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);font-size:13px;font-weight:700;letter-spacing:.02em}
 .cdbf b{font-variant-numeric:tabular-nums;font-size:15px}
@@ -722,8 +743,27 @@ function laminas(){
   const orden=Array.isArray(ORDEN_PORTADA)?ORDEN_PORTADA:['ea'].concat(PORTADA.map(n=>n.id),['destacado']);
   return orden.flatMap(k=>k==='ea'?LEA:[L[k]]).filter(Boolean);
 }
+// 29-nov: Cyber Monday de Darc Sport (pedido del dueño por el chat 7). Cuenta hasta el lunes 30-nov 2:15 pm MTY y se quita sola.
+const CM_DARC_FIN=Date.parse('2026-11-30T20:15:00Z');
+function cmPartes(){ const ms=Math.max(0,CM_DARC_FIN-Date.now()), d=v=>String(v).padStart(2,'0');
+  return [d(Math.floor(ms/864e5)),d(Math.floor(ms%864e5/36e5)),d(Math.floor(ms%36e5/6e4)),d(Math.floor(ms%6e4/1e3))]; }
+// "50% EN TODO" solo sale si de verdad está a la mitad en la tienda (tachado vs. precio), sin contar AOT ni Darc Christmas
+const CM_FUERA=/attack on titan|\baot\b|christmas|xmas/i;
+function cmMitad(){ let n=0,ok=0;
+  P.forEach(p=>{ if(marcaDe(p)!=='Darc Sport'||CM_FUERA.test((p.nombre||'')+' '+(p.coleccion||''))) return;
+    (p.colores||[]).forEach(c=>{ if(c.agotado) return; n++; const a=+c.precioAntes||0, v=precioC(p,c); if(a>0&&v>0&&v<=a*0.51) ok++; }); });
+  return n>0&&ok/n>=0.85; }
+function lamDarcCM(){
+  if(Date.now()>=CM_DARC_FIN||!P.some(p=>marcaDe(p)==='Darc Sport')) return '';
+  const cel=matchMedia('(max-width:700px)').matches, x=cmPartes(), et=['DÍAS','HRS','MIN','SEG'];
+  return '<div class="sl cm" data-dest="marca:Darc Sport"><img src="darc/'+(cel?'fondo-cel.jpg':'fondo-pc.jpg')+'" alt=""><div class="cmin">'+
+    '<img class="lobo" src="darc/lobo.png" alt="Darc Sport"><h1 class="t1">CYBER MONDAY</h1><p class="t2">DARC SPORT</p>'+(cmMitad()?'<p class="t25">50% EN TODO</p><p class="t4">Excepto AOT y Darc Christmas</p>':'')+'<p class="t3">SE ACABA EN</p>'+
+    '<div class="rel">'+x.map((v,i)=>(i?'<i>:</i>':'')+'<div><b data-cm="'+i+'">'+v+'</b><small>'+et[i]+'</small></div>').join('')+'</div>'+
+    '<button class="vb">VER DARC SPORT</button></div><span class="fw">FITWEARMX</span></div>'; }
+setInterval(()=>{ const els=document.querySelectorAll('[data-cm]'); if(!els.length) return;
+  if(Date.now()>=CM_DARC_FIN){ renderHero(); return; } const x=cmPartes(); els.forEach(el=>{ el.textContent=x[+el.dataset.cm]; }); },1000);
 function renderHero(){
-  const ls=laminas(); clearInterval(heroTimer);
+  const ls=[lamDarcCM()].concat(laminas()).filter(Boolean); clearInterval(heroTimer);
   if(!ls.length){ $('#hero').hidden=true; return; }
   $('#hero').hidden=false; $('#hero').classList.remove('ea');
   $('#hero').innerHTML='<div class="slides" id="slides">'+ls.join('')+'</div>'+(ls.length>1?'<div class="hdots">'+ls.map((_,i)=>'<button data-hd="'+i+'" aria-label="Portada '+(i+1)+'"'+(i?'':' class="on"')+'></button>').join('')+'</div>':'');
