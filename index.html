@@ -818,10 +818,16 @@ $('#ovMenu').addEventListener('click',e=>{ const b=e.target.closest('[data-go]')
   else if(g==='favs'||g==='drops'||g==='ofertas'){ vista=g; } else { vista=''; linea=g; LS.set('linea',linea); }
   cat=''; render(); document.getElementById('anclaM').scrollIntoView({behavior:'smooth'}); });
 $('#btnBuscar').addEventListener('click',()=>{ abrir('ovBuscar'); $('#q').value=''; buscar(); setTimeout(()=>$('#q').focus(),60); });
-function buscar(){ const q=$('#q').value.toLowerCase().trim(); const r=q?P.filter(p=>[p.nombre,p.marca,p.categoria,(p.colores||[]).map(c=>c.nombre).join(' ')].join(' ').toLowerCase().includes(q)):[];
+/* 6-dic: también busca por código FW (FW-3491, fw3491 o 3491); si es de un color, abre la prenda en ese color */
+let qColor={};
+function buscar(){ const q=$('#q').value.toLowerCase().trim(); qColor={};
+  const m=/^(?:fw\s*-?\s*)?(\d{3,6})$/.exec(q), cod=m?'fw-'+m[1]:'', porCod=[];
+  if(cod) P.forEach(p=>{ if(String(p.codigo||'').toLowerCase()===cod){ porCod.push(p); return; }
+    const c=(p.colores||[]).find(x=>String(x.codigo||'').toLowerCase()===cod); if(c){ porCod.push(p); qColor[p.id]=c.k; } });
+  const r=q?porCod.concat(P.filter(p=>porCod.indexOf(p)<0&&[p.nombre,p.marca,p.categoria,(p.colores||[]).map(c=>c.nombre).join(' ')].join(' ').toLowerCase().includes(q))):[];
   $('#qRes').innerHTML=q?(r.length?'<div class="grid">'+r.map(cardHTML).join('')+'</div>':'<p class="empty">No encontramos “'+esc(q)+'”.</p>'):''; }
 $('#q').addEventListener('input',buscar);
-$('#qRes').addEventListener('click',e=>{ const c=e.target.closest('.card'); if(c&&!e.target.closest('[data-fav]')){ cerrar('ovBuscar'); abrirProducto(c.dataset.id); } });
+$('#qRes').addEventListener('click',e=>{ const c=e.target.closest('.card'); if(c&&!e.target.closest('[data-fav]')){ cerrar('ovBuscar'); abrirProducto(c.dataset.id,qColor[c.dataset.id]); } });
 function chips(el,opts,val,key){ el.innerHTML=opts.map(o=>'<button class="chip'+(val===o[0]?' on':'')+'" data-'+key+'="'+esc(o[0])+'">'+esc(o[1])+'</button>').join(''); }
 function pintarFiltros(){
   chips($('#fOrden'),[['nuevo','Lo más nuevo'],['menor','Menor precio'],['mayor','Mayor precio']],orden,'o');
