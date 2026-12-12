@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#07070a">
 <meta name="description" content="FITWEARMX · Ropa deportiva y streetwear importada. Pide por WhatsApp.">
 <title>FITWEARMX</title>
 <link rel="icon" href="logo.png">
@@ -284,6 +284,107 @@ footer .c{text-align:center;color:var(--muted);font-size:12px}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;z-index:120;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion: reduce){.splash img{animation:none;opacity:1}.pn{animation:none}.card:hover .ph img{transform:none}}
+/* ===== 11-dic: TEMA OSCURO (pedido del dueño): negro, transparente tipo iPhone, blanco y detallitos morados. Solo colores; el acomodo es el mismo ===== */
+:root{--ink:#f5f5f7;--muted:#9a9aa3;--line:rgba(255,255,255,.09);--soft:rgba(255,255,255,.05);--violet:#8b5cf6;--mor:#8b5cf6;--mor2:#b79cff;--bg:#07070a;--vidrio:rgba(18,18,24,.62);color-scheme:dark}
+body{background:var(--bg);color:var(--ink)}
+:focus-visible{outline-color:var(--mor)}
+.splash{background:var(--bg)}
+.splash img,footer .logo{filter:invert(1) drop-shadow(0 0 18px rgba(139,92,246,.45))}
+.ann{background:#000;color:#e9e4ff;border-bottom:1px solid rgba(139,92,246,.35)}
+.reg{background:#000;box-shadow:-10px 0 10px #000}
+.hd{background:rgba(7,7,10,.66);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--line)}
+.brand{color:#fff}
+.ib:focus-visible{outline-color:var(--mor)}
+.badge{background:var(--mor);color:#fff;box-shadow:0 0 10px rgba(139,92,246,.6)}
+.hero{background:#0d0d12}
+.hdots button.on{background:var(--mor2)}
+.btn{background:var(--mor);border-color:var(--mor);color:#fff;box-shadow:0 6px 20px -8px rgba(139,92,246,.7)}
+.btn.w{background:#fff;color:#0b0b0c;border-color:#fff;box-shadow:none}
+.btn.o{background:var(--soft);color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.wa{background:var(--wa);border-color:var(--wa);box-shadow:none}
+.conf div,.conf a{background:var(--vidrio);border-color:var(--line);color:var(--ink);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs{background:transparent;border-color:var(--line)}
+.tabs button{color:#7c7c85}
+.tabs button.on{color:#fff;border-color:var(--mor)}
+.chip{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.chip.on{background:var(--mor);border-color:var(--mor);color:#fff}
+.chip.agot{color:#6a6a72;background:transparent}.chip.agot.on{background:#2a2a30;color:#bbb;border-color:#2a2a30}
+.chip.cero{color:#6a6a72}
+.barM{background:rgba(7,7,10,.7);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+.barM.pegada{box-shadow:0 8px 20px -12px rgba(0,0,0,.9);border-bottom-color:var(--line)}
+.act{background:var(--mor);border-color:var(--mor);color:#fff}
+.act.todo{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.vacioM b{color:#fff}
+.mk{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+.mk.on{border-color:var(--mor);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--mor),0 0 18px rgba(139,92,246,.45)}
+.grupo{border-color:var(--line)}
+.grupo button,.selM button{color:var(--mor2)}
+.drop{background:var(--vidrio);border-color:var(--line);color:var(--ink);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.drop small{color:var(--mor2)}
+.drop.ea{background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.6)}
+.title{color:#fff}
+.title::after{content:"";display:block;width:34px;height:3px;border-radius:3px;background:var(--mor);margin-top:8px}
+.title.bf::after{display:none}
+.card:focus-visible{outline-color:var(--mor)}
+.ph{background:#111116;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.card:hover .ph{box-shadow:inset 0 0 0 1px rgba(139,92,246,.45)}
+.tag{background:rgba(255,255,255,.92);color:#0b0b0c}
+.tag.t-drop{background:var(--mor)}
+.fav{background:rgba(10,10,14,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fav svg{stroke:#fff}.fav.on svg{fill:var(--mor);stroke:var(--mor)}
+.sw-i{background:#111116}
+.sw-i.on{border-color:var(--mor)}
+.ov{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pn{background:rgba(14,14,19,.92);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);color:var(--ink);border-left:1px solid var(--line)}
+.ov.left .pn{border-left:0;border-right:1px solid var(--line)}
+.menu button.bf small{color:#10263d}
+body.tbf,body.tbf .barM,body.tbf .tabs{background:var(--bg)}
+body.tbf .grupo{border-color:var(--line)}
+body.tbf .ph{background:#111116}
+.lbl{color:#d9d9de}
+.pv{background:var(--bg);color:var(--ink)}
+.pv-top .ib{background:rgba(10,10,14,.55);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.gal img{background:#111116}
+.dots i{background:#3a3a42}.dots i.on{background:var(--mor)}
+.desc{color:#c8c8cf}
+.ap{color:#5fd68b}
+.apbox{background:rgba(30,154,74,.12);color:#cfe9d8}
+.apbox b{color:#5fd68b}
+.estado.pre{background:rgba(47,111,224,.18);color:#8fb3ff}.estado.drop{background:rgba(139,92,246,.2);color:var(--mor2)}.estado.cam{background:var(--soft);color:#ddd}.estado.disp{background:rgba(30,154,74,.18);color:#7fe0a3}
+.size{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.size.on{background:var(--mor);border-color:var(--mor);color:#fff}
+.size:disabled{color:#55555c;background:transparent}
+.sticky-buy{background:rgba(7,7,10,.72);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-top-color:var(--line)}
+.it img{background:#111116}
+.opt{border-color:var(--line);background:var(--soft)}
+.opt.on{border-color:var(--mor);background:rgba(139,92,246,.1)}
+.opt input{accent-color:var(--mor)}
+.pay{border-color:var(--line);background:var(--soft)}
+.pay .row{color:#c8c8cf}.pay .num{color:#fff}
+.copy{border-color:var(--line);color:var(--mor2)}
+.in{background:rgba(255,255,255,.06);border-color:var(--line);color:#fff}
+.in::placeholder{color:#6a6a72}
+footer{background:#040406;border-top:1px solid var(--line)}
+footer p{color:#b5b5bc}
+footer h3{color:#fff}
+.toast{background:rgba(139,92,246,.95);color:#fff}
+/* 11-dic: portada del drop de Breathe Divinity (mosaico de colores, se pica y lleva al drop) */
+.sl.bd{background:#050507;align-items:flex-end}
+.sl.bd::after{background:linear-gradient(to top,rgba(5,5,7,.96) 8%,rgba(5,5,7,.55) 42%,rgba(5,5,7,0) 70%)}
+.bdm{position:absolute;inset:0;display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
+.bdm figure{margin:0;position:relative;overflow:hidden;background:#0c0c10}
+.bdm figure:first-child{grid-row:1/3}
+.bdm img{width:100%;height:100%;object-fit:cover;opacity:.95;animation:bdZoom 14s ease-in-out infinite alternate}
+.bdm figure:nth-child(2n) img{animation-delay:-7s}
+@keyframes bdZoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+.bdm figcaption{position:absolute;left:8px;top:8px;z-index:1;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(10,10,14,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);padding:4px 8px;border-radius:999px}
+.sl.bd .txt small{color:#cbb8ff}
+.sl.bd .txt small b{background:var(--mor,#8b5cf6);color:#fff;padding:3px 8px;border-radius:4px;letter-spacing:.12em;margin-right:8px}
+.sl.bd h1 span{color:var(--mor2,#b79cff)}
+.sl.bd .bdi{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
+.sl.bd .bdi i{font-style:normal;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media (max-width:700px){.bdm{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;bottom:44%}.bdm figure:first-child{grid-row:auto}.bdm figure:nth-child(n+4){display:none}.bdm figcaption .n{display:none}.bdm figcaption{font-size:9px;padding:3px 7px;left:6px;top:6px}.sl.bd::after{background:linear-gradient(to top,#050507 44%,rgba(5,5,7,.6) 58%,rgba(5,5,7,0) 72%)}}
+@media (prefers-reduced-motion:reduce){.bdm img{animation:none}}
 </style>
 </head>
 <body>
@@ -764,8 +865,26 @@ function lamDarcCM(){
     '<button class="vb">VER DARC SPORT</button></div><span class="fw">FITWEARMX</span></div>'; }
 setInterval(()=>{ const els=document.querySelectorAll('[data-cm]'); if(!els.length) return;
   if(Date.now()>=CM_DARC_FIN){ renderHero(); return; } const x=cmPartes(); els.forEach(el=>{ el.textContent=x[+el.dataset.cm]; }); },1000);
+// 11-dic: portada del drop de Breathe Divinity (pedido del dueño). Sale sola mientras haya prendas del drop en la tienda; al picarla lleva al drop.
+const BD_COL='Drop Diciembre';
+function lamDropBD(){
+  const ps=P.filter(p=>marcaDe(p)==='Breathe Divinity'&&p.coleccion===BD_COL&&p.estado!=='agotado'&&foto1(p));
+  if(!ps.length) return '';
+  const quiero=[/Short Sleeve Compression/i,/Quarter-Zip Jacket/i,/Oversized Zip-Up Hoodie/i,/Luxury Cargos/i,/Catsuit/i];
+  const sel=[]; quiero.forEach(r=>{ const p=ps.find(x=>r.test(x.nombre)&&!sel.includes(x)); if(p) sel.push(p); });
+  ps.forEach(p=>{ if(sel.length<5&&!sel.includes(p)) sel.push(p); });
+  const nColores=ps.reduce((a,p)=>a+((p.colores||[]).filter(c=>!c.agotado).length||1),0);
+  const desde=Math.min(...ps.filter(p=>p.categoria!=='Accesorios').map(p=>precioC(p,(p.colores||[])[0]||{})).filter(v=>v>0));
+  const fig=sel.slice(0,5).map(p=>{ const c=(p.colores||[]).find(c=>!c.agotado&&c.fotos&&c.fotos.length)||{}; const f=(c.fotos&&c.fotos[0])||foto1(p);
+    const corto=String(p.nombre).replace(/™/g,'').split(' ').filter(w=>!/^(Oversized|Armored|Short|Sleeve|Fitted)$/i.test(w)).slice(0,2).join(' ');
+    return '<figure><img src="'+esc(f)+'" alt="'+esc(p.nombre)+'" loading="lazy"><figcaption><span class="n">'+esc(corto)+(c.nombre?' · ':'')+'</span>'+esc(c.nombre||'')+'</figcaption></figure>'; }).join('');
+  return '<div class="sl bd" data-dest="col:Breathe Divinity|'+BD_COL+'"><div class="bdm">'+fig+'</div>'+
+    '<div class="txt"><small><b>DROP</b>Breathe Divinity · Diciembre</small>'+
+    '<h1>Doom Tech.<br><span>Void Tech.</span></h1>'+
+    '<div class="bdi"><i>'+ps.length+' prendas</i><i>'+nColores+' colores</i>'+(isFinite(desde)?'<i>Desde '+money(desde)+'</i>':'')+'<i>Ordena con anticipo</i></div>'+
+    '<button class="btn w">Ver el drop →</button></div></div>'; }
 function renderHero(){
-  const ls=[lamDarcCM()].concat(laminas()).filter(Boolean); clearInterval(heroTimer);
+  const ls=[lamDropBD(),lamDarcCM()].concat(laminas()).filter(Boolean); clearInterval(heroTimer);
   if(!ls.length){ $('#hero').hidden=true; return; }
   $('#hero').hidden=false; $('#hero').classList.remove('ea');
   $('#hero').innerHTML='<div class="slides" id="slides">'+ls.join('')+'</div>'+(ls.length>1?'<div class="hdots">'+ls.map((_,i)=>'<button data-hd="'+i+'" aria-label="Portada '+(i+1)+'"'+(i?'':' class="on"')+'></button>').join('')+'</div>':'');
