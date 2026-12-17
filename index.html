@@ -140,6 +140,10 @@ body.ovon .waf{display:none}
 .mk span{color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;text-align:center;line-height:1.1}
 .mk.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
 .marcas.sel .mk:not(.on){opacity:.45}
+/* 16-dic: botón Entrega inmediata al inicio de la franja de marcas */
+.mk.ei{background:linear-gradient(135deg,#1a1030,#111113);border-color:#8b5cf6}
+.mk.ei{padding:4px 8px}.mk.ei span{font-size:11px;line-height:1.1;letter-spacing:.03em}
+.mk.ei span i{font-style:normal;color:#a78bfa;display:block;font-size:15px;margin-bottom:1px}
 .chip.cero{color:#b4b4b8;border-style:dashed}
 .chip small{font-weight:500;opacity:.6;margin-left:4px}
 .grupo{display:flex;align-items:center;gap:12px;margin:22px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
@@ -759,8 +763,10 @@ function porMarca(r,pinta,prod){ prod=prod||(x=>x); const g={}; r.forEach(x=>{ c
 function pintarMarcas(base){
   const ms=ordenMarcas(base.filter(p=>vista!=='ea'||EA.ids.has(p.id)).map(marcaDe));
   if(fMarca&&!ms.includes(fMarca)){ fMarca=''; fCol=''; }
-  $('#marcas').classList.toggle('sel',!!fMarca);
-  $('#marcas').innerHTML=ms.length>1||fMarca?ms.map(m=>'<button class="mk'+(infoMarca(m).alta?' alta':'')+(fMarca===m?' on':'')+'" data-marca="'+esc(m)+'" aria-pressed="'+(fMarca===m)+'" title="'+esc(m)+'">'+(infoMarca(m).logo?'<img src="'+esc(infoMarca(m).logo)+'" alt="'+esc(m)+'">':'<span>'+esc(m)+'</span>')+'</button>').join(''):'';
+  const eiN=P.filter(p=>p.estado==='disponible'&&enLinea(p)&&tallasConStock(p).size).length, eiOn=fEstado==='disponible';
+  $('#marcas').classList.toggle('sel',!!fMarca||eiOn);
+  const eiBtn=eiN||eiOn?'<button class="mk ei'+(eiOn?' on':'')+'" data-ei="1" aria-pressed="'+eiOn+'" title="Entrega inmediata"><span><i>⚡</i>Entrega inmediata</span></button>':'';
+  $('#marcas').innerHTML=eiBtn+(ms.length>1||fMarca?ms.map(m=>'<button class="mk'+(infoMarca(m).alta?' alta':'')+(fMarca===m?' on':'')+'" data-marca="'+esc(m)+'" aria-pressed="'+(fMarca===m)+'" title="'+esc(m)+'">'+(infoMarca(m).logo?'<img src="'+esc(infoMarca(m).logo)+'" alt="'+esc(m)+'">':'<span>'+esc(m)+'</span>')+'</button>').join(''):'');
 }
 /* Filtros que lleva el cliente: se quedan puestos al cambiar de marca y se quitan con un toque */
 const EST_TXT={disponible:'Entrega inmediata',proximo:'Drops y preventas',ofertas:'Ofertas'};
@@ -912,7 +918,7 @@ function irDestino(dest,link){
 }
 $('#tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-linea]'); if(!b) return; linea=b.dataset.linea; LS.set('linea',linea); vista=''; render(); });
 $('#cats').addEventListener('click',e=>{ const b=e.target.closest('[data-cat]'); if(!b) return; cat=b.dataset.cat; render(); });
-$('#marcas').addEventListener('click',e=>{ const b=e.target.closest('[data-marca]'); if(!b) return; fMarca=fMarca===b.dataset.marca?'':b.dataset.marca; fCol=''; render(); alInicioDeProductos(); });
+$('#marcas').addEventListener('click',e=>{ if(e.target.closest('[data-ei]')){ fEstado=fEstado==='disponible'?'':'disponible'; fMarca=''; fCol=''; render(); alInicioDeProductos(); return; } const b=e.target.closest('[data-marca]'); if(!b) return; fMarca=fMarca===b.dataset.marca?'':b.dataset.marca; fCol=''; render(); alInicioDeProductos(); });
 document.addEventListener('click',e=>{ const v=e.target.closest('[data-ver-marca]'); if(v){ e.stopPropagation(); fMarca=v.dataset.verMarca; render(); $('#marcas').scrollIntoView({behavior:'smooth'}); return; }
   if(e.target.closest('[data-quitar-marca]')){ fMarca=''; fCol=''; render(); }
   if(e.target.closest('[data-quitar-col]')){ fCol=''; render(); } },true);
