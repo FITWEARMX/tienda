@@ -542,7 +542,8 @@ const TIENDA={
   cuentas:[
     {banco:'BBVA',clabe:'012180015653363437',tarjeta:'4152 3145 8501 1748'},
     {banco:'Mercado Pago',clabe:'722969020418976141'}
-  ]
+  ],
+  tarjetaServidor:'https://fitwear-pagos.fitwearmty.workers.dev' // pago con tarjeta: dirección del servidor de cobro. Vacío = la opción no sale
 };
 /* Black Friday (decisión del dueño): envío GRATIS en Monterrey; a otro estado GRATIS solo comprando 3 prendas o más (19-nov). Hasta el 30-nov (hora MTY); se apaga solo el 1-dic. */
 const ENVIO_GRATIS=Date.now()<Date.parse('2026-12-01T06:00:00Z');
@@ -1066,7 +1067,10 @@ $('#btnAdd').addEventListener('click',()=>{
 });
 
 /* ---------- bolsa y pedido por WhatsApp ---------- */
-let entrega=LS.get('entrega','mty'), pago=LS.get('pago','transferencia'), nombre=LS.get('nombre',''), telefono=LS.get('tel','');
+let entrega=LS.get('entrega','mty'), pago=LS.get('pago','transferencia'), nombre=LS.get('nombre',''), telefono=LS.get('tel',''), correo=LS.get('correo','');
+const conTarjeta=()=>!!TIENDA.tarjetaServidor&&!fuera();
+if(pago==='tarjeta'&&!TIENDA.tarjetaServidor) pago='transferencia';
+let tarjetaForma='anticipo'; // 'anticipo' u 'completo' (solo si hay algo sobre pedido)
 function ajustarRegion(){ if(fuera()){ entrega='intl'; pago='wa'; } else { if(entrega==='intl') entrega='mty'; if(pago==='wa') pago='transferencia'; } }
 ajustarRegion();
 document.getElementById('selReg').addEventListener('change',e=>{ REG=e.target.value; MON=REGIONES[REG][1]; TC=TC_BASE[MON]; LS.set('region',REG); ajustarRegion();
@@ -1103,16 +1107,24 @@ function pintarBolsa(){
     '<p class="lbl" style="margin-top:20px">Entrega</p>'+
     (fuera()?[['intl','Envío internacional','Por paquetería · Te cotizamos el envío por WhatsApp']]:[['mty','Monterrey, con chofer',(todoInc()?'Envío incluido':ENVIO_GRATIS?'Envío GRATIS por Black Friday':'$'+TIENDA.envioMty)+' · Pagas al recibir o antes'],['nacional','Envío a otra ciudad',todoInc()?'Por paquetería · Envío incluido':gratisNac()?'Por paquetería · Envío GRATIS por Black Friday (3 prendas o más)':(ENVIO_GRATIS?'Por paquetería · Te cotizamos el envío · Llévate 3 prendas o más y es GRATIS':'Por paquetería · Te cotizamos el envío')]]).map(o=>'<label class="opt'+(entrega===o[0]?' on':'')+'"><input type="radio" name="ent" value="'+o[0]+'"'+(entrega===o[0]?' checked':'')+'><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span></label>').join('')+
     '<p class="lbl">Forma de pago</p>'+
-    (fuera()?[['wa','Por WhatsApp','Te decimos cómo pagar desde tu país']]:[['transferencia','Transferencia'],['oxxo','Depósito en OXXO']].concat(entrega==='mty'?[['efectivo','Efectivo al recibir']]:[])).map(o=>'<label class="opt'+(pago===o[0]?' on':'')+'"><input type="radio" name="pag" value="'+o[0]+'"'+(pago===o[0]?' checked':'')+'><span><b>'+o[1]+'</b>'+(o[2]?'<small>'+o[2]+'</small>':'')+'</span></label>').join('')+
+    (fuera()?[['wa','Por WhatsApp','Te decimos cómo pagar desde tu país']]:(conTarjeta()?[['tarjeta','Tarjeta de débito o crédito','Pago seguro con Mercado Pago']]:[]).concat([['transferencia','Transferencia'],['oxxo','Depósito en OXXO']],entrega==='mty'?[['efectivo','Efectivo al recibir']]:[])).map(o=>'<label class="opt'+(pago===o[0]?' on':'')+'"><input type="radio" name="pag" value="'+o[0]+'"'+(pago===o[0]?' checked':'')+'><span><b>'+o[1]+'</b>'+(o[2]?'<small>'+o[2]+'</small>':'')+'</span></label>').join('')+
     (pago==='transferencia'||pago==='oxxo'?'<details style="margin:4px 0 10px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Ver datos para pagar</summary><div style="margin-top:10px">'+pagoHTML()+'</div></details>':'')+
     '<label class="lbl" style="display:block">Tu nombre<input class="in" id="bNombre" value="'+esc(nombre)+'" placeholder="Nombre y apellido" autocomplete="name"></label>'+
     '<label class="lbl" style="display:block;margin-top:10px">Tu WhatsApp <span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)">(para avisarte de tu pedido)</span><input class="in" id="bTel" value="'+esc(telefono)+'" placeholder="81 1234 5678" inputmode="tel" autocomplete="tel"></label>'+
+    (pago==='tarjeta'&&conTarjeta()?'<label class="lbl" style="display:block;margin-top:10px">Tu correo <span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)">(te llega tu comprobante)</span><input class="in" id="bCorreo" type="email" value="'+esc(correo)+'" placeholder="tucorreo@ejemplo.com" autocomplete="email" autocapitalize="off" maxlength="128"></label>':'')+
     '<p id="bErr" style="color:var(--red);font-size:13px;font-weight:600;margin:8px 0 0" hidden></p>'+
     '<div style="margin-top:14px"><div class="tot"><span>Productos ('+bolsa.length+')</span><span>'+money(t.sub)+'</span></div>'+
     '<div class="tot"><span>Envío</span><span>'+(t.inc?'Incluido':entrega==='mty'?money(t.env):'Por cotizar')+'</span></div>'+
     '<div class="tot big"><span>Total</span><span>'+money(t.tot)+(t.inc||entrega==='mty'||(entrega==='nacional'&&gratisNac())?'':' + envío')+'</span></div>'+
-    (t.aparta?'<div class="apbox"><div class="tot"><span>'+(t.hoy>t.ant?'Pagas hoy (anticipo + entrega inmediata)':'Ordena con')+'</span><b>'+money(t.hoy)+'</b></div>'+
+    (t.aparta&&!(pago==='tarjeta'&&tarjetaForma==='completo')?'<div class="apbox"><div class="tot"><span>'+(t.hoy>t.ant?'Pagas hoy (anticipo + entrega inmediata)':'Ordena con')+'</span><b>'+money(t.hoy)+'</b></div>'+
       '<div class="tot"><span>Resto a liquidar en 3 semanas (antes del '+fechaLimite()+')</span><span>'+money(t.resto+t.env)+'</span></div><small>El anticipo no es reembolsable.</small></div>':'')+(fuera()?'<p class="note" style="margin-top:10px">Precios aproximados en '+MON+'. Se cobra en pesos mexicanos (total '+moneyMX(t.tot)+' MXN + envío).</p>':'')+'</div>';
+  if(pago==='tarjeta'&&conTarjeta()){
+    const op=(v,a,b)=>'<label class="opt'+(tarjetaForma===v?' on':'')+'"><input type="radio" name="forma" value="'+v+'"'+(tarjetaForma===v?' checked':'')+'><span><b>'+a+'</b><small>'+b+'</small></span></label>';
+    $('#bolsaFoot').innerHTML=(t.aparta?op('anticipo','Ordena con '+moneyMX(t.hoy),'Liquidas '+moneyMX(t.resto+t.env)+(t.inc||entrega==='mty'?'':' + envío')+' en 3 semanas')+op('completo','Pagar completo '+moneyMX(t.tot),t.inc?'Envío incluido':entrega==='mty'?'Ya con el envío':'El envío se cotiza aparte'):'')+
+      '<div id="cuentaTar" aria-live="polite" style="margin:10px 0"></div><button class="btn full" id="btnTarjeta" disabled>Calculando…</button>'+
+      '<p class="note" style="text-align:center">'+(entrega==='nacional'&&!t.aparta&&!t.inc?'El envío se cotiza aparte por WhatsApp. ':'')+'Pagas en la página de Mercado Pago. Nosotros no vemos los datos de tu tarjeta.</p>';
+    cotizarTarjeta(); return;
+  }
   $('#bolsaFoot').innerHTML='<a class="btn wa full" id="btnPedir" target="_blank" rel="noopener">Pedir por WhatsApp</a><p class="note" style="text-align:center">Te confirmamos disponibilidad por WhatsApp antes de pagar.</p>';
   actualizarPedido();
 }
@@ -1122,11 +1134,23 @@ let codigoPedido='';
 function codigo(){ if(!codigoPedido) codigoPedido='W-'+String(Math.floor(1000+Math.random()*9000)); return codigoPedido; }
 /* Link corto: solo códigos. #p=W1088.261018.Carlos-Saldaña.8120696654.mt.280.820.<prenda>-<color>-<talla>-<precio>…
    El nombre, la foto y la marca de cada prenda se buscan en la tienda al abrirlo. */
-const ENT={mty:'m',nacional:'n',intl:'i'}, PAG={transferencia:'t',oxxo:'o',efectivo:'e',wa:'w'};
+const ENT={mty:'m',nacional:'n',intl:'i'}, PAG={tarjeta:'c',transferencia:'t',oxxo:'o',efectivo:'e',wa:'w'};
 const tallaCod=t=>String(t||'').replace(/-/g,'~').replace(/\./g,'!').replace(/\s+/g,'_');
 const tallaDe=t=>String(t||'').replace(/~/g,'-').replace(/!/g,'.').replace(/_/g,' ');
+const pedidoTarjeta=t=>({ent:entrega,forma:t.aparta?tarjetaForma:'completo',items:bolsa.map(x=>({id:x.id,color:x.color||'',talla:x.talla||''}))});
+// la cuenta (con la comisión, si está prendida) la hace el servidor y se enseña antes de pagar
+let cuentaTar=null, cotizaN=0;
+async function cotizarTarjeta(){
+  const n=++cotizaN; cuentaTar=null; let j=null;
+  try{ j=await (await fetch(TIENDA.tarjetaServidor+'/cotizar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pedidoTarjeta(totales()))})).json(); }catch(e){}
+  const b=$('#btnTarjeta'); if(n!==cotizaN||!b) return;
+  if(!j||!j.ok){ b.textContent='Pago con tarjeta no disponible'; $('#cuentaTar').innerHTML='<p class="note">'+esc((j&&j.texto)||'No se pudo calcular. Revisa tu internet o elige otra forma de pago.')+'</p>'; return; }
+  cuentaTar=j; b.disabled=false; b.textContent='💳 Pagar '+moneyMX(j.cobrar)+' con tarjeta';
+  $('#cuentaTar').innerHTML=j.comision?'<div class="tot"><span>Tu pedido</span><span>'+moneyMX(j.pedido)+'</span></div><div class="tot"><span>Comisión por pago con tarjeta</span><span>'+moneyMX(j.comision)+'</span></div><div class="tot"><span><b>Pagas hoy</b></span><b>'+moneyMX(j.cobrar)+'</b></div>':'';
+}
 function linkPedido(){
-  const t=totales(), d=new Date(), hoy=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const t=totales(); if(pago==='tarjeta'&&tarjetaForma==='completo') t.aparta=false;
+  const d=new Date(), hoy=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
   const nom=nombre.trim().replace(/[.\-#&?%\/]/g,' ').trim().replace(/\s+/g,'-')||'Cliente';
   const its=bolsa.map(x=>{ const p=P.find(q=>q.id===x.id), ci=p?Math.max(0,(p.colores||[]).findIndex(c=>(c.nombre||'')===(x.color||''))):0;
     // 28-nov: también el número FW del color (o de la prenda): así el link nunca se confunde de color
@@ -1172,7 +1196,7 @@ function verPedido(x){
   const p=x.d, sub=p.i.reduce((a,i)=>a+(+i[4]||0),0), env=+p.env||0;
   $('#pedTit').textContent='Pedido '+p.c;
   $('#pedBody').innerHTML='<p style="margin:0 0 6px;font-size:15px"><b>'+esc(p.n||'')+'</b>'+(p.f?'<span style="color:var(--muted)"> · '+esc(fecha(p.f))+'</span>':'')+'</p>'+
-    '<p style="margin:0 0 10px;color:var(--muted);font-size:13px">'+({mty:'Monterrey con chofer',nacional:'Envío a otra ciudad',intl:'Envío internacional'}[p.ent]||'')+' · '+esc({transferencia:'Transferencia',oxxo:'Depósito en OXXO',efectivo:'Efectivo al recibir',wa:'Por WhatsApp'}[p.pag]||'')+'</p>'+
+    '<p style="margin:0 0 10px;color:var(--muted);font-size:13px">'+({mty:'Monterrey con chofer',nacional:'Envío a otra ciudad',intl:'Envío internacional'}[p.ent]||'')+' · '+esc({tarjeta:'Tarjeta (Mercado Pago)',transferencia:'Transferencia',oxxo:'Depósito en OXXO',efectivo:'Efectivo al recibir',wa:'Por WhatsApp'}[p.pag]||'')+'</p>'+
     p.i.map(i=>'<div class="it" style="grid-template-columns:72px minmax(0,1fr)">'+(i[5]?'<img src="'+esc(i[5])+'" alt="">':'<img alt="">')+
       '<div><b>'+esc(i[0])+'</b><small>'+esc([i[1],i[2],i[3]?'Talla '+i[3]:'',i[6]].filter(Boolean).join(' · '))+'</small><p class="p">'+money(i[4])+'</p></div></div>').join('')+
     '<div style="margin-top:14px"><div class="tot"><span>Productos ('+p.i.length+')</span><span>'+money(sub)+'</span></div>'+
@@ -1188,9 +1212,11 @@ function actualizarPedido(){ const a=$('#btnPedir'); if(a) a.href=wa(mensaje());
 $('#ovBolsa').addEventListener('click',e=>{ const q=e.target.closest('[data-quitar]'); if(q){ bolsa.splice(+q.dataset.quitar,1); guardarBolsa(); pintarBolsa(); } });
 $('#ovBolsa').addEventListener('change',e=>{
   if(e.target.name==='ent'){ entrega=e.target.value; if(entrega!=='mty'&&pago==='efectivo') pago='transferencia'; LS.set('entrega',entrega); LS.set('pago',pago); pintarBolsa(); }
+  if(e.target.name==='forma'){ tarjetaForma=e.target.value; pintarBolsa(); }
   if(e.target.name==='pag'){ pago=e.target.value; LS.set('pago',pago); pintarBolsa(); }
 });
 $('#ovBolsa').addEventListener('input',e=>{ if(e.target.id==='bNombre'){ nombre=e.target.value; LS.set('nombre',nombre); actualizarPedido(); }
+  if(e.target.id==='bCorreo'){ correo=e.target.value; LS.set('correo',correo); $('#bErr').hidden=true; }
   if(e.target.id==='bTel'){ telefono=e.target.value; LS.set('tel',telefono); actualizarPedido(); } });
 // antes de mandar: nombre y WhatsApp (10 dígitos)
 $('#ovBolsa').addEventListener('click',e=>{ const a=e.target.closest('#btnPedir'); if(!a) return;
@@ -1198,6 +1224,49 @@ $('#ovBolsa').addEventListener('click',e=>{ const a=e.target.closest('#btnPedir'
   if(err){ e.preventDefault(); $('#bErr').textContent=err; $('#bErr').hidden=false; $(!nombre.trim()?'#bNombre':'#bTel').focus(); return; }
   $('#bErr').hidden=true; actualizarPedido(); setTimeout(()=>{ codigoPedido=''; },1500); });
 $('#btnBolsa').addEventListener('click',()=>{ pintarBolsa(); abrir('ovBolsa'); });
+
+/* ---------- pago con tarjeta (Mercado Pago) ----------
+   La página solo manda qué prendas son; el monto lo calcula y lo confirma el servidor. */
+const errBolsa=t=>{ const el=$('#bErr'); if(!el) return toast(t); el.textContent=t; el.hidden=false; el.scrollIntoView({behavior:'smooth',block:'center'}); };
+const urlMP=u=>{ try{ const x=new URL(u); return /(^|\.)mercadopago\.com(\.[a-z]{2})?$/.test(x.hostname)&&x.protocol==='https:'||(location.hostname==='localhost'&&x.hostname==='localhost'); }catch(e){ return false; } };
+$('#ovBolsa').addEventListener('click',async e=>{ const b=e.target.closest('#btnTarjeta'); if(!b||b.disabled||!cuentaTar) return;
+  if(!nombre.trim()) { errBolsa('Escribe tu nombre.'); $('#bNombre').focus(); return; }
+  if(String(telefono).replace(/\D/g,'').length<10){ errBolsa('Escribe tu WhatsApp a 10 dígitos.'); $('#bTel').focus(); return; }
+  if(!/^[^\s@]{1,64}@[^\s@]+\.[^\s@.]{2,}$/.test(correo.trim())){ errBolsa('Escribe un correo válido.'); $('#bCorreo').focus(); return; }
+  // la bolsa pudo quedarse con un precio viejo: se pone el publicado y se le enseña antes de cobrar
+  let cambio=false; bolsa.forEach(x=>{ const p=P.find(q=>q.id===x.id), c=p&&(p.colores||[]).find(k=>(k.nombre||'')===(x.color||'')); if(!c) return; const n=precioC(p,c), a=seAparta(p); if(+n!==+x.precio||x.aparta!==a){ x.precio=n; x.aparta=a; cambio=true; } });
+  if(cambio){ guardarBolsa(); pintarBolsa(); errBolsa('Un precio de tu bolsa cambió. Revisa tu total y vuelve a picar Pagar.'); return; }
+  const t=totales(), cobrar=cuentaTar.cobrar, txt=b.textContent; b.disabled=true; b.textContent='Abriendo Mercado Pago…';
+  try{
+    const r=await fetch(TIENDA.tarjetaServidor+'/crear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...pedidoTarjeta(t),folio:codigo(),nombre:nombre.trim(),tel:telefono,correo:correo.trim(),visto:cobrar,antes:(LS.get('pagoPend',null)||{}).ref})});
+    const j=await r.json();
+    if(!j.ok||!urlMP(j.url)){ errBolsa(j.texto||'No se pudo abrir el pago.'); b.disabled=false; b.textContent=txt; return; }
+    LS.set('pagoPend',{ref:j.ref,folio:codigo(),link:linkPedido(),n:bolsa.length,ent:entrega,inc:t.inc?1:0});
+    location.href=j.url;
+  }catch(err){ errBolsa('No se pudo abrir el pago. Revisa tu internet o pide por WhatsApp.'); b.disabled=false; b.textContent=txt; } });
+window.addEventListener('pageshow',e=>{ if(e.persisted&&$('#btnTarjeta')) pintarBolsa(); });
+// regreso de Mercado Pago: lo que dice el link no cuenta, se le pregunta al servidor
+const vuelta=new URLSearchParams(location.search);
+async function regresoPago(){
+  const x=LS.get('pagoPend',null), id=/^ORD\w{5,60}$/.test(vuelta.get('order_id')||'')?vuelta.get('order_id'):'', nPago=/^\d{4,20}$/.test(vuelta.get('payment_id')||'')?vuelta.get('payment_id'):'';
+  const pinta=(tit,cuerpo,pie)=>{ $('#pedTit').textContent=tit; $('#pedBody').innerHTML=cuerpo; $('#pedFoot').innerHTML=pie; };
+  const waBtn=(m,t)=>'<a class="btn wa full" target="_blank" rel="noopener" href="'+esc(wa(m))+'">'+t+'</a>';
+  if(!x){ pinta('Tu pago','<p>No encontramos tu pedido en este navegador. Si ya pagaste, escríbenos y lo revisamos.</p>',waBtn('Hola FITWEARMX, pagué con tarjeta'+(id?' (orden '+id+')':'')+' y quiero confirmar mi pedido','Escríbenos')); abrir('ovPedido'); return; }
+  pinta('Confirmando tu pago','<p>Un momento, estamos confirmando con Mercado Pago…</p>',''); abrir('ovPedido');
+  let j=null; const cerro=()=>j&&(/^(created|failed|canceled|expired)$/.test(j.estado||'')||j.detalle==='waiting_retry')&&!(vuelta.get('pago')==='ok'&&j.estado==='created'); // dice que pagó y aún no se ve: mejor revisar que cobrar dos veces
+  for(let i=0;i<3&&!(j&&j.pagado);i++){ if(i) await new Promise(r=>setTimeout(r,2500));
+    try{ j=await (await fetch(TIENDA.tarjetaServidor+'/confirmar?ref='+encodeURIComponent(x.ref)+(nPago?'&pago='+nPago:''))).json(); }catch(e){}
+    if(cerro()&&vuelta.get('pago')==='no') break; }
+  if(j&&j.pagado){
+    bolsa=[]; guardarBolsa(); codigoPedido=''; LS.set('pagoPend',null);
+    pinta('¡Gracias por tu compra!','<p style="font-size:34px;margin:4px 0">✅</p><p>Recibimos tu pago de <b>'+moneyMX(j.monto)+' MXN</b>'+(j.comision?' (incluye '+moneyMX(j.comision)+' de comisión de tarjeta)':'')+'.</p><p>Pedido <b>'+esc(x.folio)+'</b> · '+x.n+(x.n===1?' prenda':' prendas')+'</p>'+
+      (+j.resto?'<div class="apbox"><div class="tot"><span>Resto a liquidar (antes del '+fechaLimite()+')</span><b>'+moneyMX(j.resto)+(x.inc||x.ent==='mty'?'':' + envío')+'</b></div></div>':'')+(j.prueba?'<p class="note">Modo prueba: no se cobró dinero real.</p>':''),
+      waBtn('Hola FITWEARMX, ya pagué con tarjeta mi pedido '+x.folio+': '+moneyMX(j.monto)+' MXN (orden '+j.orden+').\n\nMi pedido: '+x.link,'Enviar mi pedido por WhatsApp')+'<p class="note" style="text-align:center">Mándalo para coordinar tu entrega.</p>');
+  }else if(cerro()){
+    pinta('No se completó el pago','<p>Tu pago no se realizó. Tu bolsa sigue guardada: puedes intentar otra vez o pagar por transferencia.</p>','<button class="btn full" data-otra-vez>Volver a mi bolsa</button>');
+  }else pinta('Estamos revisando tu pago','<p>Todavía no podemos confirmarlo. <b>No pagues otra vez</b>: mándanos mensaje y lo revisamos.</p>',waBtn('Hola FITWEARMX, quiero confirmar mi pago con tarjeta del pedido '+x.folio+(id?' (orden '+id+')':'')+'.\n\nMi pedido: '+x.link,'Confirmar por WhatsApp'));
+}
+$('#ovPedido').addEventListener('click',e=>{ if(e.target.closest('[data-otra-vez]')){ cerrar('ovPedido'); pintarBolsa(); abrir('ovBolsa'); } });
 
 /* ---------- arranque ---------- */
 $('#ftWa').href=wa('Hola FITWEARMX 👋'); $('#ftIg').href=ig; $('#mWa').href=wa('Hola FITWEARMX 👋'); $('#mIg').href=ig;
@@ -1258,6 +1327,7 @@ fetch('datos.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{prod
   const ped=leerPedido(); if(ped) history.replaceState(null,'',location.pathname+location.search);
   leerLink(); linkListo=true; renderHero(); render(); quitarIntro();
   if(ped) verPedido(ped);
+  if(TIENDA.tarjetaServidor&&vuelta.has('pago')){ history.replaceState(null,'',location.pathname); regresoPago(); }
   const r=prodDeLink(decodeURIComponent((hashInicial||'').slice(1))); if(r){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} abrirProducto(r.id,r.colorK); }
 });
 })();
