@@ -699,7 +699,8 @@ function precioMax(p){ return Math.max(p.precio,...(p.colores||[]).map(c=>precio
 // precio "antes" de un color: el de la rebaja de la marca o el del color más caro de la prenda (el que sea mayor)
 function antesC(p,c){ return Math.max(precioMax(p),+(c&&c.precioAntes)||0); }
 function bfDe(p){ return (p.colores||[]).filter(c=>!c.agotado&&+c.precioAntes>precioC(p,c)); }
-const esBF=p=>bfDe(p).length>0;
+// 21-dic (pedido del dueño): Black Friday ya terminó; el menú 🖤 Black Friday se esconde. Lo que sigue rebajado sale en Ofertas.
+const esBF=p=>Date.now()<BF_FIN&&bfDe(p).length>0;
 const bfInicio=()=>P.some(p=>esBF(p)&&marcaDe(p)==='YoungLA')?'YoungLA':'';
 function ofertasDe(p){ return (p.colores||[]).filter(c=>!c.agotado&&precioC(p,c)<antesC(p,c)); }
 function tallasDisp(p,c){ if(esUnica(p,c)) return []; return tallasDe(p,c).filter(t=>hay(p,c,t)); }
