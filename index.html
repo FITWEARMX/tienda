@@ -1086,9 +1086,13 @@ document.addEventListener('click',async e=>{ const b=e.target.closest('[data-cop
 function itemAparta(x){ return x.aparta!=null?x.aparta:seAparta(P.find(p=>p.id===x.id)); }
 // envío gratis a otro estado: solo en Black Friday y con 3 prendas o más en la bolsa
 function gratisNac(){ return ENVIO_GRATIS&&bolsa.length>=3; }
-function totales(){ const sub=bolsa.reduce((a,x)=>a+(+x.precio||0),0); const env=entrega==='mty'?TIENDA.envioMty:0;
+// 21-dic (pedido del dueño): prendas con "Envío incluido" en la descripción. Si TODA la bolsa lo trae: envío $0 en Monterrey
+// y a todo México (internacional se sigue cotizando). Con una sola prenda sin envío incluido se cobra/cotiza como siempre.
+function envInc(p){ return !!p&&/env[ií]o incluido/i.test(p.descripcion||''); }
+function todoInc(){ return !fuera()&&bolsa.length>0&&bolsa.every(x=>envInc(P.find(p=>p.id===x.id))); }
+function totales(){ const sub=bolsa.reduce((a,x)=>a+(+x.precio||0),0); const inc=todoInc()&&entrega!=='intl', env=entrega==='mty'&&!inc?TIENDA.envioMty:0;
   const ap=bolsa.filter(itemAparta), ant=ap.reduce((a,x)=>a+anticipo(x.precio),0), resto=ap.reduce((a,x)=>a+(+x.precio||0),0)-ant;
-  return {sub,env,tot:sub+env,aparta:ap.length>0,ant,resto,hoy:sub-resto}; }
+  return {sub,env,inc,tot:sub+env,aparta:ap.length>0,ant,resto,hoy:sub-resto}; }
 function pintarBolsa(){
   if(!bolsa.length){ $('#bolsaBody').innerHTML='<p class="empty">Tu bolsa está vacía.</p>'; $('#bolsaFoot').innerHTML='<button class="btn full" data-close>Seguir viendo</button>'; return; }
   const t=totales();
@@ -1096,7 +1100,7 @@ function pintarBolsa(){
       '<div><b>'+esc(x.nombre)+'</b><small>'+esc([x.marca,x.color,x.talla?'Talla '+x.talla:'',x.estado].filter(Boolean).join(' · '))+'</small><p class="p">'+money(x.precio)+'</p></div>'+
       '<button class="x" data-quitar="'+i+'">Quitar</button></div>').join('')+
     '<p class="lbl" style="margin-top:20px">Entrega</p>'+
-    (fuera()?[['intl','Envío internacional','Por paquetería · Te cotizamos el envío por WhatsApp']]:[['mty','Monterrey, con chofer',(ENVIO_GRATIS?'Envío GRATIS por Black Friday':'$'+TIENDA.envioMty)+' · Pagas al recibir o antes'],['nacional','Envío a otra ciudad',gratisNac()?'Por paquetería · Envío GRATIS por Black Friday (3 prendas o más)':(ENVIO_GRATIS?'Por paquetería · Te cotizamos el envío · Llévate 3 prendas o más y es GRATIS':'Por paquetería · Te cotizamos el envío')]]).map(o=>'<label class="opt'+(entrega===o[0]?' on':'')+'"><input type="radio" name="ent" value="'+o[0]+'"'+(entrega===o[0]?' checked':'')+'><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span></label>').join('')+
+    (fuera()?[['intl','Envío internacional','Por paquetería · Te cotizamos el envío por WhatsApp']]:[['mty','Monterrey, con chofer',(todoInc()?'Envío incluido':ENVIO_GRATIS?'Envío GRATIS por Black Friday':'$'+TIENDA.envioMty)+' · Pagas al recibir o antes'],['nacional','Envío a otra ciudad',todoInc()?'Por paquetería · Envío incluido':gratisNac()?'Por paquetería · Envío GRATIS por Black Friday (3 prendas o más)':(ENVIO_GRATIS?'Por paquetería · Te cotizamos el envío · Llévate 3 prendas o más y es GRATIS':'Por paquetería · Te cotizamos el envío')]]).map(o=>'<label class="opt'+(entrega===o[0]?' on':'')+'"><input type="radio" name="ent" value="'+o[0]+'"'+(entrega===o[0]?' checked':'')+'><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span></label>').join('')+
     '<p class="lbl">Forma de pago</p>'+
     (fuera()?[['wa','Por WhatsApp','Te decimos cómo pagar desde tu país']]:[['transferencia','Transferencia'],['oxxo','Depósito en OXXO']].concat(entrega==='mty'?[['efectivo','Efectivo al recibir']]:[])).map(o=>'<label class="opt'+(pago===o[0]?' on':'')+'"><input type="radio" name="pag" value="'+o[0]+'"'+(pago===o[0]?' checked':'')+'><span><b>'+o[1]+'</b>'+(o[2]?'<small>'+o[2]+'</small>':'')+'</span></label>').join('')+
     (pago==='transferencia'||pago==='oxxo'?'<details style="margin:4px 0 10px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Ver datos para pagar</summary><div style="margin-top:10px">'+pagoHTML()+'</div></details>':'')+
@@ -1104,8 +1108,8 @@ function pintarBolsa(){
     '<label class="lbl" style="display:block;margin-top:10px">Tu WhatsApp <span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)">(para avisarte de tu pedido)</span><input class="in" id="bTel" value="'+esc(telefono)+'" placeholder="81 1234 5678" inputmode="tel" autocomplete="tel"></label>'+
     '<p id="bErr" style="color:var(--red);font-size:13px;font-weight:600;margin:8px 0 0" hidden></p>'+
     '<div style="margin-top:14px"><div class="tot"><span>Productos ('+bolsa.length+')</span><span>'+money(t.sub)+'</span></div>'+
-    '<div class="tot"><span>Envío</span><span>'+(entrega==='mty'?money(t.env):'Por cotizar')+'</span></div>'+
-    '<div class="tot big"><span>Total</span><span>'+money(t.tot)+(entrega==='mty'||(entrega==='nacional'&&gratisNac())?'':' + envío')+'</span></div>'+
+    '<div class="tot"><span>Envío</span><span>'+(t.inc?'Incluido':entrega==='mty'?money(t.env):'Por cotizar')+'</span></div>'+
+    '<div class="tot big"><span>Total</span><span>'+money(t.tot)+(t.inc||entrega==='mty'||(entrega==='nacional'&&gratisNac())?'':' + envío')+'</span></div>'+
     (t.aparta?'<div class="apbox"><div class="tot"><span>'+(t.hoy>t.ant?'Pagas hoy (anticipo + entrega inmediata)':'Ordena con')+'</span><b>'+money(t.hoy)+'</b></div>'+
       '<div class="tot"><span>Resto a liquidar en 3 semanas (antes del '+fechaLimite()+')</span><span>'+money(t.resto+t.env)+'</span></div><small>El anticipo no es reembolsable.</small></div>':'')+(fuera()?'<p class="note" style="margin-top:10px">Precios aproximados en '+MON+'. Se cobra en pesos mexicanos (total '+moneyMX(t.tot)+' MXN + envío).</p>':'')+'</div>';
   $('#bolsaFoot').innerHTML='<a class="btn wa full" id="btnPedir" target="_blank" rel="noopener">Pedir por WhatsApp</a><p class="note" style="text-align:center">Te confirmamos disponibilidad por WhatsApp antes de pagar.</p>';
@@ -1128,14 +1132,14 @@ function linkPedido(){
     // aunque se quiten colores agotados (la posición ci se recorre). Links viejos sin él siguen leyéndose por posición.
     const c=p&&(p.colores||[])[ci], fw=String((c&&c.codigo)||(p&&p.codigo)||'').replace(/\D/g,'');
     return [x.id,ci,tallaCod(x.talla),Math.round(+x.precio||0)].concat(fw?[fw]:[]).join('-'); });
-  return 'https://fitwearmx.github.io/tienda/#p='+[codigo().replace('-',''),hoy,nom,String(telefono).replace(/\D/g,''),(ENT[entrega]||'m')+(PAG[pago]||'t'),t.aparta?t.hoy:0,t.aparta?t.resto:0].concat(its).join('.');
+  return 'https://fitwearmx.github.io/tienda/#p='+[codigo().replace('-',''),hoy,nom,String(telefono).replace(/\D/g,''),(ENT[entrega]||'m')+(PAG[pago]||'t')+(t.inc?'g':''),t.aparta?t.hoy:0,t.aparta?t.resto:0].concat(its).join('.');
 }
 // arma el pedido completo (con nombres, fotos y marcas de la tienda) a partir del link corto
 function pedidoCorto(txt){
   const s=decodeURIComponent(txt).split('.'); if(s.length<8) return null;
   const [cod,fe,nom,tel,ep,ant,res]=s, m=/^(\d\d)(\d\d)(\d\d)$/.exec(fe); if(!m) return null;
   const f='20'+m[1]+'-'+m[2]+'-'+m[3], lim=new Date(2000+ +m[1],+m[2]-1,+m[3]+DIAS_LIQUIDAR);
-  const ent=Object.keys(ENT).find(k=>ENT[k]===ep[0])||'mty', pag=Object.keys(PAG).find(k=>PAG[k]===ep[1])||'transferencia';
+  const ent=Object.keys(ENT).find(k=>ENT[k]===ep[0])||'mty', pag=Object.keys(PAG).find(k=>PAG[k]===ep[1])||'transferencia', inc=ep[2]==='g'&&ent!=='intl'; // 'g' = envío incluido (21-dic)
   const i=s.slice(7).map(x=>{ const [id,ci,ta,pr,fw]=x.split('-'), p=P.find(q=>q.id===id), cod=fw?'FW-'+fw:'';
     if(!p) return ['Prenda que ya no está en la tienda','','',tallaDe(ta),+pr||0,'','',cod];
     const cs=p.colores||[];
@@ -1143,13 +1147,13 @@ function pedidoCorto(txt){
     const c=fw?(cs.find(k=>k.codigo===cod)||(p.codigo===cod?cs[+ci||0]:null)):cs[+ci||0];
     return [p.nombre,marcaDe(p),c?(c.nombre||''):(fw?'Color agotado':''),tallaDe(ta),+pr||0,(c&&c.fotos&&c.fotos[0])||foto1(p),p.estadoTxt||{early:'Drop',preventa:'Preventa',camino:'En camino'}[p.estado]||'',
       cod||(c&&c.codigo)||p.codigo||'']; }); // 8º dato: código FW (lo lee Facturas)
-  return {v:1,c:cod.replace(/^([A-Z]+)(\d+)$/,'$1-$2'),n:nom.replace(/-/g,' '),t:tel,f,ent,pag,env:ent==='mty'?TIENDA.envioMty:0,ant:+ant||0,res:(+res||0)+(+ant&&ent==='mty'?TIENDA.envioMty:0), // el envío se paga con el resto (el link guarda el resto sin envío)
+  return {v:1,c:cod.replace(/^([A-Z]+)(\d+)$/,'$1-$2'),n:nom.replace(/-/g,' '),t:tel,f,ent,pag,env:ent==='mty'&&!inc?TIENDA.envioMty:0,ant:+ant||0,res:(+res||0)+(+ant&&ent==='mty'&&!inc?TIENDA.envioMty:0),...(inc?{inc:1}:{}), // el envío se paga con el resto (el link guarda el resto sin envío)
     lim:+ant?lim.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][lim.getMonth()]:'',i};
 }
 function mensaje(){
   const t=totales(), n=nombre.trim();
   return 'Hola FITWEARMX'+(n?', soy '+n+'.':'.')+' Quiero hacer el pedido '+codigo()+': '+(bolsa.length===1?'1 prenda':bolsa.length+' prendas')+
-    ' · Total '+moneyMX(t.tot)+' MXN'+(entrega==='mty'?'':(entrega==='nacional'&&gratisNac()?' · Envío GRATIS (Black Friday, 3+ prendas)':' + envío'))+(t.aparta?' · Ordeno con '+moneyMX(t.hoy)+' MXN':'')+'.'+
+    ' · Total '+moneyMX(t.tot)+' MXN'+(t.inc?' · Envío incluido':entrega==='mty'?'':(entrega==='nacional'&&gratisNac()?' · Envío GRATIS (Black Friday, 3+ prendas)':' + envío'))+(t.aparta?' · Ordeno con '+moneyMX(t.hoy)+' MXN':'')+'.'+
     '\nEntrega: '+({mty:'Monterrey con chofer',nacional:'Envío a otra ciudad',intl:'Envío internacional a '+REGIONES[REG][0].replace(/^\S+\s/,'')+' (cotizar envío)'}[entrega]||'')+' · Pago: '+{transferencia:'Transferencia',oxxo:'Depósito en OXXO',efectivo:'Efectivo al recibir',wa:'Por WhatsApp (desde otro país)'}[pago]+
     '\n\nMi pedido: '+linkPedido();
 }
@@ -1171,8 +1175,8 @@ function verPedido(x){
     p.i.map(i=>'<div class="it" style="grid-template-columns:72px minmax(0,1fr)">'+(i[5]?'<img src="'+esc(i[5])+'" alt="">':'<img alt="">')+
       '<div><b>'+esc(i[0])+'</b><small>'+esc([i[1],i[2],i[3]?'Talla '+i[3]:'',i[6]].filter(Boolean).join(' · '))+'</small><p class="p">'+money(i[4])+'</p></div></div>').join('')+
     '<div style="margin-top:14px"><div class="tot"><span>Productos ('+p.i.length+')</span><span>'+money(sub)+'</span></div>'+
-    '<div class="tot"><span>Envío</span><span>'+(p.ent==='mty'?money(env):'Por cotizar')+'</span></div>'+
-    '<div class="tot big"><span>Total</span><span>'+money(sub+env)+(p.ent==='mty'?'':' + envío')+'</span></div>'+
+    '<div class="tot"><span>Envío</span><span>'+(p.inc?'Incluido':p.ent==='mty'?money(env):'Por cotizar')+'</span></div>'+
+    '<div class="tot big"><span>Total</span><span>'+money(sub+env)+(p.inc||p.ent==='mty'?'':' + envío')+'</span></div>'+
     (+p.ant?'<div class="apbox"><div class="tot"><span>Ordena con</span><b>'+money(p.ant)+'</b></div><div class="tot"><span>Resto a liquidar (antes del '+esc(p.lim)+')</span><span>'+money(p.res)+'</span></div><small>El anticipo no es reembolsable.</small></div>':'')+'</div>';
   $('#pedFoot').innerHTML=(tengoFacturas()?'<a class="btn full" href="../facturas/#pedido='+x.cod+'" style="margin-bottom:8px">📋 Guardar en mis apps</a>':'')+
     '<a class="btn wa full" target="_blank" rel="noopener" href="'+esc(wa('Hola FITWEARMX, tengo una duda sobre mi pedido '+p.c))+'">¿Dudas? Escríbenos</a>'+
