@@ -390,6 +390,7 @@ footer h3{color:#fff}
 @media (max-width:700px){.bdm{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;bottom:44%}.bdm figure:first-child{grid-row:auto}.bdm figure:nth-child(n+4){display:none}.bdm figcaption .n{display:none}.bdm figcaption{font-size:9px;padding:3px 7px;left:6px;top:6px}.sl.bd::after{background:linear-gradient(to top,#050507 44%,rgba(5,5,7,.6) 58%,rgba(5,5,7,0) 72%)}}
 @media (prefers-reduced-motion:reduce){.bdm img{animation:none}}
 </style>
+<link rel="stylesheet" href="premium.css?v=3">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true"><img src="logo.png" alt=""></div>
@@ -411,6 +412,7 @@ footer h3{color:#fff}
   <nav class="tabs" id="tabs" aria-label="Línea" hidden>
     <button data-linea="" class="on">Todo</button><button data-linea="hombre">Hombre</button><button data-linea="mujer">Mujer</button>
   </nav>
+  <section id="vitrina" aria-label="Marcas y entrega inmediata" hidden></section>
   <div id="anclaM"></div>
   <div class="barM" id="barM">
     <div class="marcas" id="marcas" role="group" aria-label="Marcas"></div>
@@ -426,7 +428,7 @@ footer h3{color:#fff}
     <div class="grid" id="grid"></div>
   </div>
 
-  <div class="conf" id="conf"><div><i>🚚</i><span><b>Entrega con chofer</b><small>En todo Monterrey</small></span></div><div><i>📦</i><span><b>Envíos a todo México</b><small>Y al mundo, se cotiza</small></span></div><div><i>🛍️</i><span><b>Ordena con anticipo</b><small>Y liquidas en 3 semanas</small></span></div><a href="https://instagram.com/fitwear.mty" target="_blank" rel="noopener"><i>📸</i><span><b>@fitwear.mty</b><small>Mira entregas y novedades</small></span></a></div>
+  <div class="conf" id="conf"><div><i><svg viewBox="0 0 24 24"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3.5 3.5v3h-7.5z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></i><span><b>Entrega con chofer</b><small>En todo Monterrey</small></span></div><div><i><svg viewBox="0 0 24 24"><path d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="M4 7.3l8 4.3 8-4.3M12 11.6V21"/></svg></i><span><b>Envíos a todo México</b><small>Y al mundo, se cotiza</small></span></div><div><i><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></i><span><b>Ordena con anticipo</b><small>Y liquidas en 3 semanas</small></span></div><a href="https://instagram.com/fitwear.mty" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.6 7.4h.01"/></svg></i><span><b>@fitwear.mty</b><small>Mira entregas y novedades</small></span></a></div>
 </main>
 
 <footer>
@@ -530,8 +532,16 @@ footer h3{color:#fff}
   </div>
 </div></div>
 
+<!-- guía de tallas (28-dic): la llena guia-tallas.js -->
+<div class="ov" id="ovTallas" hidden><div class="pn" role="dialog" aria-modal="true" aria-labelledby="gtTit">
+  <div class="pn-h"><h2 id="gtTit">Guía de tallas</h2><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pn-b gt" id="gtBody"></div>
+</div></div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="vitrina.js?v=3"></script>
+<script src="guia-tallas.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -663,6 +673,13 @@ let tt=null; function toast(s){ const el=$('#toast'); el.textContent=s; el.class
 function guardarBolsa(){ LS.set('bolsa',bolsa); const n=bolsa.length; $('#bolsaN').hidden=!n; $('#bolsaN').textContent=n; }
 function guardarFavs(){ LS.set('favs',[...favs]); $('#mFavs').textContent=favs.size?String(favs.size):''; }
 
+/* 28-dic: puente para los archivos aparte (vitrina.js y guia-tallas.js) */
+window.FW={P:()=>P,marcaDe,infoMarca,ordenMarcas,lineaDe,catDe,esc,money,foto1,tallasConStock,ordenaT,todoAgotado,esUnica,wa,
+  abrir:id=>abrir(id),cerrar:id=>cerrar(id),abrirProducto:(id,c)=>abrirProducto(id,c),
+  estado:()=>({marca:fMarca,col:fCol,cat,talla:fTalla,disp:fEstado,vista}),
+  ir:o=>{ fMarca=o.marca||''; linea=o.linea||''; fEstado=o.disp?'disponible':''; fCol=''; cat=''; fTalla=''; vista=''; render();
+    const y=$('#anclaM').getBoundingClientRect().top+window.scrollY-56; window.scrollTo({top:Math.max(0,y),behavior:'instant'}); }};
+
 /* ---------- paneles ---------- */
 let abierto=[];
 function abrir(id){ const o=$('#'+id); o.hidden=false; abierto.push(id); document.body.style.overflow='hidden'; }
@@ -738,6 +755,7 @@ function render(){
   const nTodo=Object.values(n).reduce((a,b)=>a+b,0)||enMarca.length;
   const cats=CATS_FIJAS.concat(Object.keys(n).filter(c=>!CATS_FIJAS.includes(c)).sort());
   CATS_INFO={n,cats,total:vista==='ofertas'?nTodo:enMarca.length};
+  if(window.FWV) try{ FWV.pintar(); }catch(e){ console.error(e); }
   pintarActivos();
   $('#selM').hidden=!fMarca; $('#selM').innerHTML=fMarca?logoHTML(fMarca)+'<b>'+esc(fCol||fMarca)+'</b>'+(fCol?'<button data-quitar-col>Ver todo '+esc(fMarca)+'</button>':'<button data-quitar-marca>Ver todas las marcas</button>'):'';
   ponerLink();
@@ -767,7 +785,7 @@ function pintarMarcas(base){
   if(fMarca&&!ms.includes(fMarca)){ fMarca=''; fCol=''; }
   const eiN=P.filter(p=>p.estado==='disponible'&&enLinea(p)&&tallasConStock(p).size).length, eiOn=fEstado==='disponible';
   $('#marcas').classList.toggle('sel',!!fMarca||eiOn);
-  const eiBtn=eiN||eiOn?'<button class="mk ei'+(eiOn?' on':'')+'" data-ei="1" aria-pressed="'+eiOn+'" title="Entrega inmediata"><span><i>⚡</i>Entrega inmediata</span></button>':'';
+  const eiBtn=eiN||eiOn?'<button class="mk ei'+(eiOn?' on':'')+'" data-ei="1" aria-pressed="'+eiOn+'" title="Entrega inmediata"><span>Entrega inmediata</span></button>':'';
   $('#marcas').innerHTML=eiBtn+(ms.length>1||fMarca?ms.map(m=>'<button class="mk'+(infoMarca(m).alta?' alta':'')+(fMarca===m?' on':'')+'" data-marca="'+esc(m)+'" aria-pressed="'+(fMarca===m)+'" title="'+esc(m)+'">'+(infoMarca(m).logo?'<img src="'+esc(infoMarca(m).logo)+'" alt="'+esc(m)+'">':'<span>'+esc(m)+'</span>')+'</button>').join(''):'');
 }
 /* Filtros que lleva el cliente: se quedan puestos al cambiar de marca y se quitan con un toque */
@@ -938,7 +956,7 @@ setInterval(()=>document.querySelectorAll('[data-cd]').forEach(el=>{ const p={dr
 
 /* ---------- menú, búsqueda y filtros ---------- */
 $('#btnMenu').addEventListener('click',()=>abrir('ovMenu'));
-$('#brand').addEventListener('click',e=>{ e.preventDefault(); vista=''; cat=''; fMarca=''; fCol=''; render(); window.scrollTo(0,0); });
+$('#brand').addEventListener('click',e=>{ e.preventDefault(); linea=''; LS.set('linea',''); fEstado=''; fTalla=''; vista=''; cat=''; fMarca=''; fCol=''; render(); window.scrollTo(0,0); });
 $('#ovMenu').addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(!b) return; const g=b.dataset.go; cerrar('ovMenu');
   if(g==='pago'){ pintarPago(); abrir('ovPago'); return; }
   if(g==='early'){ if(EA.priv&&!EA.abierto){ abrirEA(); return; } vista='ea'; fMarca=''; fCol=''; cat=''; }
@@ -1041,6 +1059,7 @@ function pintarProducto(){
   $('#pvTallaLbl').textContent=un?'Talla única':'Talla';
   $('#pvSizes').innerHTML=un?'':todas.map(t=>'<button class="size'+(curTalla===t?' on':'')+'" data-talla="'+esc(t)+'"'+(ts.includes(t)&&hay(p,c,t)?'':' disabled')+'>'+esc(t)+'</button>').join('')||'<p class="note">Pregúntanos por tallas.</p>';
   if(c.agotado){ $('#pvAparta').hidden=true; $('#pvNote').hidden=true; }
+  if(window.FWT) try{ FWT.poner(p,c); }catch(e){ console.error(e); }
   $('#pvErr').hidden=true; $('#pvDesc').textContent=[coleccionDe(p)?'Colección: '+coleccionDe(p):'',p.descripcion||''].filter(Boolean).join('\n');
   const ot=otrosDisenos(p); $('#pvOtros').hidden=!ot.length; $('#pvOtrosRow').innerHTML=ot.map(cardHTML).join('');
   $('#pvFav').classList.toggle('on',favs.has(p.id));

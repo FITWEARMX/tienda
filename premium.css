@@ -1,0 +1,96 @@
+/* FITWEARMX · 28-dic: vitrina de marcas, entrega inmediata y guía de tallas */
+.v-h{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:34px 16px 16px}
+.v-h h2,.ve h2{white-space:nowrap;font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:0;color:#fff}
+.v-fl{display:none;gap:8px}
+.v-fl button{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:grid;place-items:center}
+.v-fl button:first-child svg{transform:rotate(180deg)}
+.v-fl button:hover{background:#fff;color:#0b0b0c}
+.v-h svg,.ve svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.v-c{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:0 16px;scrollbar-width:none;max-width:1200px;margin:0 auto}
+.v-c::-webkit-scrollbar,.ve-c::-webkit-scrollbar{display:none}
+.vm{position:relative;flex:0 0 min(76vw,310px);aspect-ratio:3/4;border-radius:20px;overflow:hidden;scroll-snap-align:start;background:#0d0d12;isolation:isolate}
+.vm::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);pointer-events:none;z-index:4}
+.vm-f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.vm-t{all:unset;position:absolute;inset:0;cursor:pointer;z-index:1;background:linear-gradient(to top,rgba(5,5,7,.94) 6%,rgba(5,5,7,.62) 34%,rgba(5,5,7,0) 64%)}
+.vm-t:focus-visible{outline:2px solid var(--mor);outline-offset:-4px;border-radius:20px}
+.vm-i{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;pointer-events:none}
+.vm-l{height:24px;width:auto;max-width:78%;object-fit:contain;object-position:left center}
+.vm-l.alta{height:46px}
+.vm-youngla .vm-l{height:17px}.vm-darc-sport .vm-l{height:20px}.vm-breathe-divinity .vm-l{height:40px}
+.vm-n{font-size:22px;color:#fff}
+.vm-i p{margin:10px 0 14px;font-size:13px;color:rgba(255,255,255,.72)}
+.vm-b{display:flex;gap:8px;pointer-events:auto}
+.vm-b button{all:unset;cursor:pointer;flex:1;text-align:center;font-size:14px;font-weight:700;color:#fff;padding:12px 8px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .2s,color .2s}
+.vm-b button:hover,.vm-b button:active{background:#fff;color:#0b0b0c}
+.vm-b button:focus-visible{outline:2px solid var(--mor);outline-offset:2px}
+
+.ve{max-width:1200px;margin:40px auto 6px}
+.ve-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 16px 16px}
+.ve-h p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.ve-v{all:unset;cursor:pointer;flex:none;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#fff;white-space:nowrap;padding:4px 0}
+.ve-v:focus-visible,.ve-p:focus-visible,.v-fl button:focus-visible{outline:2px solid var(--mor);outline-offset:3px;border-radius:8px}
+.ve-c{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;padding:0 16px 6px;scrollbar-width:none}
+.ve-p{all:unset;cursor:pointer;flex:0 0 150px;scroll-snap-align:start;min-width:0}
+.ve-f{display:block;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#111116}
+.ve-f img{width:100%;height:100%;object-fit:cover}
+.ve-p b{display:block;font-size:14px;font-weight:600;line-height:1.25;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ve-d{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:3px}
+.ve-d i{font-style:normal;font-weight:800;font-size:15px}
+.ve-d small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* franja de logos: sin cajas */
+.barM .mk{background:none;border:0;border-radius:0;width:auto;min-width:92px;height:52px;padding:10px 8px;position:relative}
+.barM .mk img{max-height:20px;max-width:118px;opacity:.72;transition:opacity .2s}
+.barM .mk.alta img{max-height:34px}
+.barM .mk:hover img,.barM .mk.on img{opacity:1}
+.barM .mk.on{box-shadow:none}
+.barM .mk.on::after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:2px;border-radius:2px;background:#fff}
+.barM .mk.ei{background:none;padding:10px 8px 10px 2px}
+.barM .mk.ei span{display:block;font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap}
+.marcas{align-items:center;gap:14px}
+/* título de cada marca en la lista: solo su logo */
+.grupo .mk,.selM .mk{background:none;border:0;width:auto;height:44px;padding:0;justify-items:start}
+.grupo .mk img,.selM .mk img{max-width:150px;max-height:20px}.grupo .mk.alta img,.selM .mk.alta img{max-height:38px}
+.grupo .mk+b,.selM .mk+b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.grupo{justify-content:space-between;margin-top:34px}
+.selM{gap:18px}
+.conf i svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* guía de tallas */
+.gt-l{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.gt-b{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--mor2);padding:6px 0}
+.gt-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.gt-b:focus-visible{outline:2px solid var(--mor);outline-offset:3px;border-radius:6px}
+#ovTallas{z-index:75}
+.gt h3{font-size:16px;margin:26px 0 10px;color:#fff}
+.gt p{margin:0 0 12px;color:#c8c8cf;font-size:14px}
+.gt-in{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gt-in label{font-size:13px;font-weight:600;color:#d9d9de}
+.gt-r{margin-top:14px;border-radius:16px;padding:16px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.4)}
+.gt-r b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em;color:#fff}
+.gt-r span{display:block;font-size:14px;color:#d9d4ea;margin-top:6px}
+.gt-r .btn{margin-top:12px;width:100%}
+.gt-t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.gt-t th{font-size:12px;text-align:left;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+.gt-t td{padding:11px 6px;border-bottom:1px solid var(--line)}
+.gt-t td:first-child{font-weight:800;color:#fff}
+.gt-t tr.on td{background:rgba(139,92,246,.18)}
+.gt-img{width:100%;border-radius:14px;background:#0a0a0c;min-height:180px}
+.gt .btn{text-align:center}
+
+@media (min-width:900px){
+  .v-h{padding-top:56px}.v-h h2,.ve h2{font-size:40px}
+  .v-c{height:520px;gap:10px;overflow:hidden}
+  .vm{flex:1 1 0;aspect-ratio:auto;height:100%;transition:flex-grow .55s cubic-bezier(.2,.7,.2,1)}
+  .vm:first-child{flex-grow:3.4}
+  .v-c:hover .vm:first-child:not(:hover){flex-grow:1}
+  .vm:hover,.vm:focus-within,.v-c .vm:first-child:hover{flex-grow:3.4}
+  .vm-i p,.vm-b{opacity:0;transition:opacity .25s;height:0;margin:0;overflow:hidden;white-space:nowrap}
+  .vm:hover .vm-i p,.vm:focus-within .vm-i p,.v-c:not(:hover) .vm:first-child .vm-i p{opacity:1;height:auto;margin:10px 0 14px}
+  .vm:hover .vm-b,.vm:focus-within .vm-b,.v-c:not(:hover) .vm:first-child .vm-b{opacity:1;height:auto}
+  .vm-l{max-width:100%}
+  .vm-b button{max-width:150px}
+  .vm:hover .vm-f{transform:scale(1.03)}
+  .ve{margin-top:64px}.ve-p{flex-basis:210px}
+}
+@media (prefers-reduced-motion:reduce){.vm,.vm-f,.vm-i p,.vm-b{transition:none}}
