@@ -94,3 +94,11 @@
   .ve{margin-top:64px}.ve-p{flex-basis:210px}
 }
 @media (prefers-reduced-motion:reduce){.vm,.vm-f,.vm-i p,.vm-b{transition:none}}
+
+/* deslizar fotos con el dedo en cada prenda */
+.ds{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ds::-webkit-scrollbar{display:none}
+.ph .ds img{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;transform:none!important}
+.ds-p{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:4px;pointer-events:none}
+.ds-p i{width:5px;height:5px;border-radius:5px;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.5);transition:width .2s}
+.ds-p i.on{width:14px;background:#fff}
