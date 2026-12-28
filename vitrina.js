@@ -18,7 +18,7 @@ function tarjeta(m,ps){
 }
 function pieza(p){
   const F=window.FW, ts=F.ordenaT([...F.tallasConStock(p)]);
-  return '<button class="ve-p" data-ve="'+F.esc(p.id)+'"><span class="ve-f"><img src="'+F.esc(F.foto1(p))+'" alt="'+F.esc(p.nombre)+'" loading="lazy"></span>'+
+  return '<button class="ve-p" data-ve="'+F.esc(p.id)+'"><span class="ve-f"><img src="'+F.esc(F.chica(F.foto1(p)))+'" alt="'+F.esc(p.nombre)+'" loading="lazy"></span>'+
     '<b>'+F.esc(p.nombre)+'</b><span class="ve-d"><i>'+F.money(p.precio)+'</i><small>'+F.esc(ts.join(' · '))+'</small></span></button>';
 }
 function pintar(){

@@ -6,8 +6,8 @@ const MAX=8, listo=new WeakSet();
 function fotosDe(card,k){
   const p=window.FW&&FW.P().find(x=>x.id===card.dataset.id); if(!p) return [];
   const cs=(p.colores||[]).filter(c=>c.fotos&&c.fotos.length), c0=cs.find(c=>c.k===(k||card.dataset.color))||cs[0]; if(!c0) return [];
-  const l=c0.fotos.map(f=>({f,k:c0.k}));
-  if(!card.dataset.fijo) cs.forEach(c=>{ if(c!==c0&&!c.agotado) l.push({f:c.fotos[0],k:c.k}); }); // en Ofertas el precio es de un solo color: no se mezclan
+  const ch=window.FW.chica, l=c0.fotos.map(f=>({f:ch(f),k:c0.k}));
+  if(!card.dataset.fijo) cs.forEach(c=>{ if(c!==c0&&!c.agotado) l.push({f:ch(c.fotos[0]),k:c.k}); }); // en Ofertas el precio es de un solo color: no se mezclan
   return l.filter((x,i)=>l.findIndex(y=>y.f===x.f)===i).slice(0,MAX);
 }
 function armar(card,k){
@@ -30,7 +30,8 @@ function marcar(card,s){
 }
 const ver=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; ver.unobserve(e.target); if(e.target.dataset.color) e.target.dataset.fijo='1'; armar(e.target); }),{rootMargin:'300px'});
 function buscar(){ document.querySelectorAll('#grid .card,#qRes .card').forEach(c=>{ if(!listo.has(c)){ listo.add(c); ver.observe(c); } }); }
-['grid','qRes'].forEach(id=>{ const g=document.getElementById(id); if(g) new MutationObserver(buscar).observe(g,{childList:true,subtree:id==='qRes'}); });
+function nuevas(ms){ ms.forEach(m=>m.addedNodes.forEach(c=>{ if(c.classList&&c.classList.contains('card')&&!listo.has(c)){ listo.add(c); ver.observe(c); } })); }
+['grid','qRes'].forEach(id=>{ const g=document.getElementById(id); if(g) new MutationObserver(id==='grid'?nuevas:buscar).observe(g,{childList:true,subtree:id==='qRes'}); });
 buscar();
 document.addEventListener('mouseover',e=>{ const b=e.target.closest&&e.target.closest('.sw-i'), c=b&&b.closest('.card'); if(c&&c.querySelector('.ds')&&c.dataset.color!==b.dataset.swk){ c.dataset.color=b.dataset.swk; armar(c,b.dataset.swk); } });
 })();

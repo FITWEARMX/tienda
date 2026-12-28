@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#07070a">
 <meta name="description" content="FITWEARMX · Ropa deportiva y streetwear importada. Pide por WhatsApp.">
 <title>FITWEARMX</title>
+<script>window.FWDatos=fetch('datos.json?v='+Date.now(),{cache:'no-store'});</script>
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta property="og:title" content="FITWEARMX">
@@ -540,9 +541,9 @@ footer h3{color:#fff}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="vitrina.js?v=3"></script>
+<script src="vitrina.js?v=4"></script>
 <script src="guia-tallas.js?v=3"></script>
-<script src="deslizar.js?v=1"></script>
+<script src="deslizar.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -658,6 +659,11 @@ function hay(p,c,t){ return p.estado!=='disponible'||(+((c.tallas||{})[t])||0)>0
 function todoAgotado(p){ const cs=p.colores||[]; return cs.length>0&&cs.every(c=>c.agotado); }
 function ordenaT(a){ return a.slice().sort((x,y)=>{ const i=ORDEN_T.indexOf(x),j=ORDEN_T.indexOf(y); return (i<0?99:i)-(j<0?99:j)||String(x).localeCompare(y); }); }
 function tallasConStock(p){ if(esUnica(p,(p.colores||[])[0])) return (p.colores||[]).some(c=>hayUnica(p,c))?new Set(['Única']):new Set(); const s=new Set(); (p.colores||[]).forEach(c=>tallasDe(p,c).forEach(t=>{ if(hay(p,c,t)) s.add(t); })); return s; }
+/* Fotos ligeras (28-dic): mini/s = cuadritos de color, mini/c = foto de la lista. Si una prenda nueva todavía no la tiene, se usa la foto normal. */
+const sinMini=new Set();
+function mini(f,t){ return /^fotos\/[^\/]+-l\.jpg$/.test(f)&&!sinMini.has(f)?'mini/'+t+'/'+f.slice(6)+'.webp':f; }
+function chica(f){ const w=innerWidth, cols=w>=1050?4:w>=760?3:2; return Math.min(w,1240)/cols*(window.devicePixelRatio||1)<=660?mini(f,'c'):f; }
+document.addEventListener('error',e=>{ const i=e.target, m=i&&i.tagName==='IMG'&&/^mini\/.\/(.+)\.webp$/.exec(i.getAttribute('src')||''); if(m){ sinMini.add('fotos/'+m[1]); i.src='fotos/'+m[1]; } },true);
 function foto1(p){ for(const c of p.colores||[]) if(c.fotos&&c.fotos[0]) return c.fotos[0]; return ''; }
 function esNuevo(p){ return p.estado==='disponible'&&p.creado&&(Date.now()-p.creado<14*864e5); }
 function etiqueta(p){
@@ -675,7 +681,7 @@ function guardarBolsa(){ LS.set('bolsa',bolsa); const n=bolsa.length; $('#bolsaN
 function guardarFavs(){ LS.set('favs',[...favs]); $('#mFavs').textContent=favs.size?String(favs.size):''; }
 
 /* 28-dic: puente para los archivos aparte (vitrina.js y guia-tallas.js) */
-window.FW={P:()=>P,marcaDe,infoMarca,ordenMarcas,lineaDe,catDe,esc,money,foto1,tallasConStock,ordenaT,todoAgotado,esUnica,wa,
+window.FW={P:()=>P,marcaDe,infoMarca,ordenMarcas,lineaDe,catDe,esc,money,foto1,chica,tallasConStock,ordenaT,todoAgotado,esUnica,wa,
   abrir:id=>abrir(id),cerrar:id=>cerrar(id),abrirProducto:(id,c)=>abrirProducto(id,c),
   estado:()=>({marca:fMarca,col:fCol,cat,talla:fTalla,disp:fEstado,vista}),
   ir:o=>{ fMarca=o.marca||''; linea=o.linea||''; fEstado=o.disp?'disponible':''; fCol=''; cat=''; fTalla=''; vista=''; render();
@@ -725,7 +731,7 @@ function ofertasDe(p){ return (p.colores||[]).filter(c=>!c.agotado&&precioC(p,c)
 function tallasDisp(p,c){ if(esUnica(p,c)) return []; return tallasDe(p,c).filter(t=>hay(p,c,t)); }
 function ofertaHTML(p,c){
   const f=(c.fotos&&c.fotos[0])||foto1(p), pc=precioC(p,c), mx=antesC(p,c), ts=tallasDisp(p,c);
-  return '<div class="card" role="link" tabindex="0" data-id="'+esc(p.id)+'" data-color="'+esc(c.k)+'"><div class="ph">'+(f?'<img src="'+esc(f)+'" alt="'+esc(p.nombre+' '+c.nombre)+'" loading="lazy">':'')+
+  return '<div class="card" role="link" tabindex="0" data-id="'+esc(p.id)+'" data-color="'+esc(c.k)+'"><div class="ph">'+(f?'<img src="'+esc(chica(f))+'" alt="'+esc(p.nombre+' '+c.nombre)+'" loading="lazy">':'')+
     '<span class="tag t-of">Oferta'+(ts.length&&ts.length<=2?' · Solo '+esc(ts.join(', ')):'')+'</span></div>'+
     '<p class="nm">'+esc(p.nombre)+'</p><p class="br">'+esc([marcaDe(p),c.nombre].filter(Boolean).join(' · '))+'</p>'+
     '<p class="pr"><span class="rd">'+money(pc)+'</span><s>'+money(mx)+'</s></p>'+
@@ -737,13 +743,22 @@ function cardHTML(p){
   const bfc=vista==='bf'&&bfDe(p)[0], t=bfc?['bf','Black Friday']:etiqueta(p), f=foto1(p), of=(p.oferta&&p.precioBase>p.precio)||reb>p.precio, antes=Math.max(p.precioBase||0,reb);
   const nc=(p.colores||[]).filter(c=>c.nombre).length;
   const cs=(p.colores||[]).filter(c=>!c.agotado&&c.fotos&&c.fotos[0]), MAXS=5;
-  const sw=cs.length>1?'<div class="sw">'+cs.slice(0,MAXS).map((c,i)=>'<span class="sw-i'+(i===0?' on':'')+'" data-swk="'+esc(c.k)+'" data-src="'+esc(c.fotos[0])+'" title="'+esc(c.nombre)+'"><img src="'+esc(c.fotos[0])+'" alt="'+esc(c.nombre)+'" loading="lazy"></span>').join('')+(cs.length>MAXS?'<span class="sw-m">+'+(cs.length-MAXS)+'</span>':'')+'</div>':'';
-  return '<div class="card" role="link" tabindex="0" data-id="'+esc(p.id)+'"><div class="ph">'+(f?'<img src="'+esc(f)+'" alt="'+esc(p.nombre)+'" loading="lazy">':'')+
+  const sw=cs.length>1?'<div class="sw">'+cs.slice(0,MAXS).map((c,i)=>'<span class="sw-i'+(i===0?' on':'')+'" data-swk="'+esc(c.k)+'" data-src="'+esc(chica(c.fotos[0]))+'" title="'+esc(c.nombre)+'"><img src="'+esc(mini(c.fotos[0],'s'))+'" alt="'+esc(c.nombre)+'" loading="lazy"></span>').join('')+(cs.length>MAXS?'<span class="sw-m">+'+(cs.length-MAXS)+'</span>':'')+'</div>':'';
+  return '<div class="card" role="link" tabindex="0" data-id="'+esc(p.id)+'"><div class="ph">'+(f?'<img src="'+esc(chica(f))+'" alt="'+esc(p.nombre)+'" loading="lazy">':'')+
     (t?'<span class="tag'+(t[0]?' t-'+t[0]:'')+'">'+esc(t[1])+'</span>':'')+
     '<button class="fav'+(favs.has(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" aria-label="Favorito"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div>'+sw+
     '<p class="nm">'+esc(p.nombre)+'</p><p class="br">'+esc([marcaDe(p),nc>1?nc+' colores':''].filter(Boolean).join(' · '))+'</p>'+
     '<p class="pr">'+(of?'<span class="rd">'+money(p.precio)+'</span><s>'+money(antes)+'</s>':money(p.precio))+'</p>'+
     (seAparta(p)&&!todoAgotado(p)?'<p class="ap">Ordena con '+money(anticipo(p.precio))+sufMon()+'</p>':'')+'</div>';
+}
+/* La lista se dibuja por partes: primero lo que se ve y enseguida lo demás, sin trabar el celular. Si ya vas a media página se dibuja completa, como siempre. */
+let turnoLista=0;
+function pintarLista(l){
+  const g=$('#grid'), t=++turnoLista, h=(a,b)=>l.slice(a,b).map(x=>typeof x==='function'?x():x).join('');
+  let i=window.scrollY>300?l.length:36; g.innerHTML=h(0,i);
+  const luego=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:150}):setTimeout(f,25);
+  const sigue=()=>{ if(t!==turnoLista) return; g.insertAdjacentHTML('beforeend',h(i,i+90)); i+=90; if(i<l.length) luego(sigue); };
+  if(i<l.length) luego(sigue);
 }
 function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.linea===linea));
@@ -771,16 +786,16 @@ function render(){
   if(vista==='ofertas'||fEstado==='ofertas'){
     const of=[]; r.forEach(p=>ofertasDe(p).forEach(c=>of.push([p,c])));
     $('#cuenta').textContent=of.length===1?'1 oferta':of.length+' ofertas';
-    $('#grid').innerHTML=of.length?(fMarca?of.map(x=>ofertaHTML(x[0],x[1])).join(''):porMarca(of,x=>ofertaHTML(x[0],x[1]),x=>x[0])):'<p class="empty" style="grid-column:1/-1">Por ahora no hay ofertas. Revisa pronto, cambian seguido.</p>';
+    pintarLista(of.length?(fMarca?of.map(x=>()=>ofertaHTML(x[0],x[1])):porMarca(of,x=>ofertaHTML(x[0],x[1]),x=>x[0])):['<p class="empty" style="grid-column:1/-1">Por ahora no hay ofertas. Revisa pronto, cambian seguido.</p>']);
     $('#mTodo').textContent=P.length?String(P.length):''; return;
   }
   $('#cuenta').textContent=r.length===1?'1 producto':r.length+' productos';
-  $('#grid').innerHTML=r.length?(fMarca||vista==='favs'?r.map(cardHTML).join(''):porMarca(r,cardHTML)):(fMarca&&activos().length&&vista!=='favs'?vacioMarca():'<p class="empty" style="grid-column:1/-1">'+(vista==='favs'?'Todavía no tienes favoritos. Toca el corazón de una prenda para guardarla.':P.length?'No hay productos con esos filtros.':'Muy pronto subiremos productos nuevos. Síguenos en Instagram.')+'</p>');
+  pintarLista(r.length?(fMarca||vista==='favs'?r.map(p=>()=>cardHTML(p)):porMarca(r,cardHTML)):[fMarca&&activos().length&&vista!=='favs'?vacioMarca():'<p class="empty" style="grid-column:1/-1">'+(vista==='favs'?'Todavía no tienes favoritos. Toca el corazón de una prenda para guardarla.':P.length?'No hay productos con esos filtros.':'Muy pronto subiremos productos nuevos. Síguenos en Instagram.')+'</p>']);
   $('#mTodo').textContent=P.length?String(P.length):'';
 }
 /* Cada marca en su propio bloque, con su logo: nada revuelto */
 function porMarca(r,pinta,prod){ prod=prod||(x=>x); const g={}; r.forEach(x=>{ const m=marcaDe(prod(x))||'Otras'; (g[m]=g[m]||[]).push(x); });
-  return ordenMarcas(Object.keys(g)).map(m=>'<div class="grupo" style="grid-column:1/-1">'+logoHTML(m)+'<b>'+esc(m)+'</b><button data-ver-marca="'+esc(m)+'">Ver todo →</button></div>'+g[m].map(pinta).join('')).join(''); }
+  return ordenMarcas(Object.keys(g)).flatMap(m=>['<div class="grupo" style="grid-column:1/-1">'+logoHTML(m)+'<b>'+esc(m)+'</b><button data-ver-marca="'+esc(m)+'">Ver todo →</button></div>'].concat(g[m].map(x=>()=>pinta(x)))); }
 function pintarMarcas(base){
   const ms=ordenMarcas(base.filter(p=>vista!=='ea'||EA.ids.has(p.id)).map(marcaDe));
   if(fMarca&&!ms.includes(fMarca)){ fMarca=''; fCol=''; }
@@ -1334,7 +1349,7 @@ $('#hero').addEventListener('click',e=>{
 $('#eaClave').addEventListener('keydown',e=>{ if(e.key==='Enter') intentarEA(); });
 
 const hashInicial=location.hash; // se guarda antes de que los filtros reescriban el link
-fetch('datos.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{productos:[]}).catch(()=>({productos:[]})).then(async d=>{
+window.FWDatos.then(r=>r.ok?r.json():{productos:[]}).catch(()=>({productos:[]})).then(async d=>{
   // los colores sin fotos no se enseñan (para que no salga un cuadro en blanco); si ningún color tiene fotos, el producto tampoco
   P=(d.productos||[]).filter(p=>p&&p.id&&p.nombre).map(p=>Array.isArray(p.colores)?Object.assign({},p,{colores:p.colores.filter(c=>c&&c.fotos&&c.fotos.length)}):p).filter(p=>!Array.isArray(p.colores)||p.colores.length);
   PORTADA=(d.portada||[]).filter(n=>n&&n.foto&&n.titulo); ORDEN_PORTADA=Array.isArray(d.portadaOrden)?d.portadaOrden:null;
