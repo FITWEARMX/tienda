@@ -102,3 +102,15 @@
 .ds-p{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:4px;pointer-events:none}
 .ds-p i{width:5px;height:5px;border-radius:5px;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.5);transition:width .2s}
 .ds-p i.on{width:14px;background:#fff}
+
+/* 28-dic: una sola paleta. Etiquetas de vidrio con letra blanca; blanco sólido para lo que ya está aquí; morado solo en detalles.
+   El rojo queda solo para avisos de error y el verde solo para WhatsApp. */
+.ph .tag{font-size:11px;font-weight:600;letter-spacing:0;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.95);color:#0b0b0c}
+.ph .tag.t-pre,.ph .tag.t-drop,.ph .tag.t-cam,.ph .tag.t-of{background:rgba(12,12,16,.62);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+.estado,.estado.pre,.estado.drop,.estado.cam{background:rgba(255,255,255,.07);color:#f5f5f7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font-weight:600}
+.estado.disp{background:#fff;color:#0b0b0c;box-shadow:none;font-weight:700}
+.ap,.ap[style]{color:var(--mor2)!important}
+.apbox{background:rgba(255,255,255,.05);color:#c8c8cf;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);border-radius:14px;padding:14px 16px}
+.apbox b{color:#fff;font-size:17px}
+.pr .rd{color:#fff}
+.estado{margin-bottom:10px}

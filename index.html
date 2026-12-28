@@ -390,7 +390,7 @@ footer h3{color:#fff}
 @media (max-width:700px){.bdm{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;bottom:44%}.bdm figure:first-child{grid-row:auto}.bdm figure:nth-child(n+4){display:none}.bdm figcaption .n{display:none}.bdm figcaption{font-size:9px;padding:3px 7px;left:6px;top:6px}.sl.bd::after{background:linear-gradient(to top,#050507 44%,rgba(5,5,7,.6) 58%,rgba(5,5,7,0) 72%)}}
 @media (prefers-reduced-motion:reduce){.bdm img{animation:none}}
 </style>
-<link rel="stylesheet" href="premium.css?v=4">
+<link rel="stylesheet" href="premium.css?v=6">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true"><img src="logo.png" alt=""></div>
@@ -724,12 +724,12 @@ const bfInicio=()=>P.some(p=>esBF(p)&&marcaDe(p)==='YoungLA')?'YoungLA':'';
 function ofertasDe(p){ return (p.colores||[]).filter(c=>!c.agotado&&precioC(p,c)<antesC(p,c)); }
 function tallasDisp(p,c){ if(esUnica(p,c)) return []; return tallasDe(p,c).filter(t=>hay(p,c,t)); }
 function ofertaHTML(p,c){
-  const f=(c.fotos&&c.fotos[0])||foto1(p), pc=precioC(p,c), mx=antesC(p,c), ts=tallasDisp(p,c), menos=Math.round((1-pc/mx)*100);
+  const f=(c.fotos&&c.fotos[0])||foto1(p), pc=precioC(p,c), mx=antesC(p,c), ts=tallasDisp(p,c);
   return '<div class="card" role="link" tabindex="0" data-id="'+esc(p.id)+'" data-color="'+esc(c.k)+'"><div class="ph">'+(f?'<img src="'+esc(f)+'" alt="'+esc(p.nombre+' '+c.nombre)+'" loading="lazy">':'')+
     '<span class="tag t-of">Oferta'+(ts.length&&ts.length<=2?' · Solo '+esc(ts.join(', ')):'')+'</span></div>'+
     '<p class="nm">'+esc(p.nombre)+'</p><p class="br">'+esc([marcaDe(p),c.nombre].filter(Boolean).join(' · '))+'</p>'+
     '<p class="pr"><span class="rd">'+money(pc)+'</span><s>'+money(mx)+'</s></p>'+
-    '<p class="ap" style="color:var(--red)">Ahorras '+money(mx-pc)+' (-'+menos+'%)</p>'+
+    '<p class="ap" style="color:var(--red)">Ahorras '+money(mx-pc)+'</p>'+
     (seAparta(p)?'<p class="ap">Ordena con '+money(anticipo(pc))+sufMon()+'</p>':'')+'</div>';
 }
 function cardHTML(p){
