@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07070a">
 <meta name="description" content="FITWEARMX · Ropa deportiva y streetwear importada. Pide por WhatsApp.">
 <title>FITWEARMX</title>
-<script>window.FWDatos=fetch('datos.json?v='+Date.now(),{cache:'no-store'});</script>
+<script>window.FWDatos=fetch('datos.json',{cache:'no-cache'});</script>
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta property="og:type" content="website">
@@ -396,7 +396,7 @@ footer h3{color:#fff}
 @media (max-width:700px){.bdm{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;bottom:44%}.bdm figure:first-child{grid-row:auto}.bdm figure:nth-child(n+4){display:none}.bdm figcaption .n{display:none}.bdm figcaption{font-size:9px;padding:3px 7px;left:6px;top:6px}.sl.bd::after{background:linear-gradient(to top,#050507 44%,rgba(5,5,7,.6) 58%,rgba(5,5,7,0) 72%)}}
 @media (prefers-reduced-motion:reduce){.bdm img{animation:none}}
 </style>
-<link rel="stylesheet" href="premium.css?v=6"><link rel="stylesheet" href="sala.css?v=1">
+<link rel="stylesheet" href="premium.css?v=6"><link rel="stylesheet" href="sala.css?v=4">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true"><img src="logo.png" alt=""></div>
@@ -760,7 +760,7 @@ function cardHTML(p){
 let turnoLista=0;
 function pintarLista(l){
   const g=$('#grid'), t=++turnoLista, h=(a,b)=>l.slice(a,b).map(x=>typeof x==='function'?x():x).join('');
-  let i=window.scrollY>300?l.length:36; g.innerHTML=h(0,i);
+  let i=Math.min(l.length,Math.max(36,Math.ceil((window.scrollY+2*innerHeight)/50))); g.innerHTML=h(0,i);
   const luego=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:150}):setTimeout(f,25);
   const sigue=()=>{ if(t!==turnoLista) return; g.insertAdjacentHTML('beforeend',h(i,i+90)); i+=90; if(i<l.length) luego(sigue); };
   if(i<l.length) luego(sigue);
@@ -925,22 +925,24 @@ function lamDropBD(){
   const desde=Math.min(...ps.filter(p=>p.categoria!=='Accesorios').map(p=>precioC(p,(p.colores||[])[0]||{})).filter(v=>v>0));
   const fig=sel.slice(0,5).map(p=>{ const c=(p.colores||[]).find(c=>!c.agotado&&c.fotos&&c.fotos.length)||{}; const f=(c.fotos&&c.fotos[0])||foto1(p);
     const corto=String(p.nombre).replace(/™/g,'').split(' ').filter(w=>!/^(Oversized|Armored|Short|Sleeve|Fitted)$/i.test(w)).slice(0,2).join(' ');
-    return '<figure><img src="'+esc(f)+'" alt="'+esc(p.nombre)+'" loading="lazy"><figcaption><span class="n">'+esc(corto)+(c.nombre?' · ':'')+'</span>'+esc(c.nombre||'')+'</figcaption></figure>'; }).join('');
+    return '<figure><img src="'+esc(chica(f))+'" alt="'+esc(p.nombre)+'" loading="lazy"><figcaption><span class="n">'+esc(corto)+(c.nombre?' · ':'')+'</span>'+esc(c.nombre||'')+'</figcaption></figure>'; }).join('');
   return '<div class="sl bd" data-dest="col:Breathe Divinity|'+BD_COL+'"><div class="bdm">'+fig+'</div>'+
     '<div class="txt"><small><b>DROP</b>Breathe Divinity · Diciembre</small>'+
     '<h1>Doom Tech.<br><span>Void Tech.</span></h1>'+
     '<div class="bdi"><i>'+ps.length+' prendas</i><i>'+nColores+' colores</i>'+(isFinite(desde)?'<i>Desde '+money(desde)+'</i>':'')+'<i>Ordena con anticipo</i></div>'+
     '<button class="btn w">Ver el drop →</button></div></div>'; }
+// 28-dic: la portada son tarjetas flotantes; lo que avanza cada una es su ancho más el espacio
+const anchoLam=sl=>{ const a=sl.children[0], b=sl.children[1]; return b?b.offsetLeft-a.offsetLeft:sl.clientWidth||1; };
 function renderHero(){
   const ls=[lamDropBD(),lamDarcCM()].concat(laminas()).filter(Boolean); clearInterval(heroTimer);
   if(!ls.length){ $('#hero').hidden=true; return; }
   $('#hero').hidden=false; $('#hero').classList.remove('ea');
   $('#hero').innerHTML='<div class="slides" id="slides">'+ls.join('')+'</div>'+(ls.length>1?'<div class="hdots">'+ls.map((_,i)=>'<button data-hd="'+i+'" aria-label="Portada '+(i+1)+'"'+(i?'':' class="on"')+'></button>').join('')+'</div>':'');
   heroI=0; const sl=$('#slides'); setTimeout(videoActivo,300);
-  sl.addEventListener('scroll',()=>{ const i=Math.round(sl.scrollLeft/sl.clientWidth); if(i!==heroI){ heroI=i; document.querySelectorAll('.hdots button').forEach((b,j)=>b.classList.toggle('on',j===i)); videoActivo(); } },{passive:true});
+  sl.addEventListener('scroll',()=>{ const i=Math.round(sl.scrollLeft/anchoLam(sl)); if(i!==heroI){ heroI=i; document.querySelectorAll('.hdots button').forEach((b,j)=>b.classList.toggle('on',j===i)); videoActivo(); } },{passive:true});
   let desde=Date.now(); sl.addEventListener('scroll',()=>{ desde=Date.now(); },{passive:true});
   if(ls.length>1){ const sig=()=>{ if(document.hidden||!$('#pv').hidden) return;
-    const act=sl.children[heroI]; if(act&&act.querySelector('video')&&Date.now()-desde<14000) return; /* deja ver el video */ const i=(heroI+1)%ls.length; sl.scrollTo({left:i*sl.clientWidth,behavior:'smooth'}); };
+    const act=sl.children[heroI]; if(act&&act.querySelector('video')&&Date.now()-desde<14000) return; /* deja ver el video */ const i=(heroI+1)%ls.length; sl.scrollTo({left:i*anchoLam(sl),behavior:'smooth'}); };
     heroTimer=setInterval(sig,5000);
     ['pointerdown','touchstart','wheel'].forEach(ev=>sl.addEventListener(ev,()=>{ clearInterval(heroTimer); heroTimer=setInterval(sig,8000); },{passive:true})); }
 }
@@ -1348,7 +1350,7 @@ $('#eaBox').addEventListener('click',e=>{ const b=e.target.closest('[data-ea]');
 async function intentarEA(){ const c=$('#eaClave').value.trim(); if(!c) return; $('#eaEntrar').disabled=true; const ok=await entrarEA(c); $('#eaEntrar').disabled=false; if(ok){ cerrar('ovEA'); verDrop(ultimoEA); toast('¡Bienvenido al Early Access'+(ultimoEA&&ultimoEA.marca?' de '+ultimoEA.marca:'')+'!'); } }
 $('#eaEntrar').addEventListener('click',intentarEA);
 $('#hero').addEventListener('click',e=>{
-  const hd=e.target.closest('[data-hd]'); if(hd){ e.stopPropagation(); const sl=$('#slides'); sl.scrollTo({left:+hd.dataset.hd*sl.clientWidth,behavior:'smooth'}); return; }
+  const hd=e.target.closest('[data-hd]'); if(hd){ e.stopPropagation(); const sl=$('#slides'); sl.scrollTo({left:+hd.dataset.hd*anchoLam(sl),behavior:'smooth'}); return; }
   const ab=e.target.closest('[data-ea="abrir"]'); if(ab){ e.stopPropagation(); abrirEA(EA.grupos[+(ab.dataset.g||0)]); return; }
   const n=e.target.closest('[data-dest]'); if(n){ e.stopPropagation(); irDestino(n.dataset.dest,n.dataset.link); } });
 $('#eaClave').addEventListener('keydown',e=>{ if(e.key==='Enter') intentarEA(); });
@@ -1373,5 +1375,5 @@ window.FWDatos.then(r=>r.ok?r.json():{productos:[]}).catch(()=>({productos:[]}))
 })();
 </script>
 <a class="waf" id="waf" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg></a>
-<script src="sala.js?v=1"></script></body>
+<script src="sala.js?v=4"></script></body>
 </html>

@@ -1,22 +1,32 @@
 /* FITWEARMX · fondo de la sala con vidrio tipo iPhone */
-html{background:#1b1726}
+html{background:#0a0810}
 body,body.tbf{background:transparent}
-.sala{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;overflow:hidden;background:#1b1726}
-.sala div,.sala i,.sala canvas{position:absolute;inset:0;width:100%;height:100%;background:center/cover no-repeat}
+.sala{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;overflow:hidden;background:#0a0810}
+.sala div,.sala canvas{position:absolute;inset:0;width:100%;height:100%;background:center/cover no-repeat}
 .sala canvas{opacity:0;transition:opacity .5s}
-.sala .b{transition:opacity .6s ease}
+/* detrás de las prendas: la misma sala nítida, oscurecida (sin imagen borrosa que se pixelee) */
+.sala .b{background:rgba(7,5,12,.66);transition:opacity .6s ease}
 .sala.ver .b{opacity:0}
 /* ventana: la sala limpia a pantalla completa entre la portada y las marcas */
 .salaV{height:100vh;height:100svh;pointer-events:none}
 .ann{background:rgba(16,13,26,.5)}.reg{background:none;box-shadow:none}
-.hero,.sl,.sl.bd{background-color:#15111f}
+.sl,.sl.bd{background-color:#0d0b14}
+/* portada flotante, igual que las tarjetas de Marcas */
+.hero{background:none;height:auto;overflow:visible;display:block;padding:14px 0 0}
+.slides{position:static;gap:12px;padding:0 16px;scroll-padding:0 16px;max-width:1200px;margin:0 auto}
+.sl{flex:0 0 min(84vw,380px);height:min(60vh,500px);border-radius:22px;overflow:hidden;isolation:isolate;box-shadow:0 24px 44px -26px rgba(0,0,0,.9)}
+.sl::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);pointer-events:none;z-index:4}
+.sl .txt{padding:20px 20px 22px}
+.hero h1{font-size:clamp(26px,7.2vw,46px)}
+.hdots{position:static;padding:14px 0 0}
+@media (min-width:760px){.slides{padding:0 24px;scroll-padding:0 24px}.sl{flex-basis:100%;height:min(62vh,560px)}.sl .txt{padding:36px 40px 40px}}
 .ph,.ve-f,.sw-i{background:rgba(255,255,255,.07)}
 /* vidrio */
-.hd{background:rgba(16,13,26,.42);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%)}
+.hd{background:rgba(10,8,16,.55);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
 .barM,body.tbf .barM{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-.barM.pegada,body.tbf .barM.pegada{background:rgba(16,13,26,.42);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%)}
+.barM.pegada,body.tbf .barM.pegada{background:rgba(10,8,16,.55);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
 .grid{gap:12px 10px}
-.card,.ve-p{box-sizing:border-box;position:relative;padding:6px 6px 14px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.07) 38%,rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.28),0 18px 34px -20px rgba(0,0,0,.75)}
+.card,.ve-p{box-sizing:border-box;position:relative;padding:6px 6px 14px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 40%,rgba(255,255,255,.03)),rgba(12,9,19,.58);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.22),0 18px 34px -20px rgba(0,0,0,.75)}
 .ph,.ve-f{border-radius:18px}
 .card>:not(.ph),.ve-p>:not(.ve-f){margin-left:7px;margin-right:6px}
 .ve-p{flex-basis:162px}
@@ -27,7 +37,12 @@ body,body.tbf{background:transparent}
 :root{--muted:#aeabbc}
 .conf div,.conf a,.chip{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 footer{background:rgba(20,16,32,.45)}
-.pn{background:rgba(18,15,28,.66);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%)}
-.pv{background:#1b1726 url(sala/m-on-b.webp) center/cover no-repeat}
-@media (min-width:760px){.pv{background-image:url(sala/d-on-b.webp)}.grid{gap:18px 16px}}
+.pn{background:rgba(12,10,19,.78);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%)}
+.pv{background:#0a0810 linear-gradient(rgba(8,6,13,.8),rgba(8,6,13,.8)),url(sala/m-on.webp?v=4) center/cover no-repeat}
+@media (min-width:760px){.pv{background-image:linear-gradient(rgba(8,6,13,.8),rgba(8,6,13,.8)),url(sala/d-on.webp?v=4)}.grid{gap:18px 16px}}
 @media (max-width:759px){.card .sw{gap:3px;margin-left:5px;margin-right:0}.card .sw-i{width:28px}}
+
+/* más rápida: solo se dibujan las prendas que están cerca de la pantalla, y el vidrio con desenfoque se queda solo en las barras */
+.grid>.card{content-visibility:auto;contain-intrinsic-size:auto 390px}
+.fav,.ph .tag.t-pre,.ph .tag.t-drop,.ph .tag.t-cam,.ph .tag.t-of,.vm-b button,.sl.bd .bdi i,.bdm figcaption,.conf div,.conf a,.drop{-webkit-backdrop-filter:none;backdrop-filter:none}
+.vm-b button{background:rgba(40,36,50,.72)}
