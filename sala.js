@@ -4,7 +4,7 @@
  const s=document.createElement('div');s.className='sala';s.setAttribute('aria-hidden','true');
  s.innerHTML='<div class="n"><canvas></canvas></div><div class="b"></div>';document.body.prepend(s);
  const n=s.querySelector('.n'),cv=n.firstChild;
- n.style.backgroundImage='url(sala/'+k+'-on.webp?v=4)';
+ n.style.backgroundImage='url(sala/'+k+'-on.webp?v=5)';
  const v=document.createElement('div');v.className='salaV';v.setAttribute('aria-hidden','true');document.getElementById('hero').after(v);
  let ver=false;new IntersectionObserver(e=>{ver=e[e.length-1].isIntersecting;s.classList.toggle('ver',ver);},{rootMargin:'-45% 0px -22% 0px'}).observe(v);
  // foco descompuesto: [segundos, luz]. Falla, se queda normal, vuelve a fallar, normal.
@@ -29,7 +29,7 @@
  const mide=()=>{const d=Math.min(devicePixelRatio||1,cel?2.4:1.5);W=Math.round(s.clientWidth*d);H=Math.round(s.clientHeight*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;g.viewport(0,0,W,H);}};
  const prep=async()=>{if(!g)return;P=g.createProgram();for(const[t,c]of[[g.VERTEX_SHADER,VS],[g.FRAGMENT_SHADER,FS]]){const x=g.createShader(t);g.shaderSource(x,c);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));g.attachShader(P,x);}g.linkProgram(P);g.useProgram(P);
   const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(P,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
-  for(const q of['A','B','R','I','t','k','Y'])U[q]=g.getUniformLocation(P,q);const m=await tex('sala/'+k+'-off.webp?v=4',0);await tex('sala/'+k+'-on.webp?v=4',1);g.uniform1i(U.A,0);g.uniform1i(U.B,1);g.uniform2f(U.I,m.width,m.height);
+  for(const q of['A','B','R','I','t','k','Y'])U[q]=g.getUniformLocation(P,q);const m=await tex('sala/'+k+'-off.webp?v=5',0);await tex('sala/'+k+'-on.webp?v=5',1);g.uniform1i(U.A,0);g.uniform1i(U.B,1);g.uniform2f(U.I,m.width,m.height);
   // orilla de la repisa, tubo, bastilla y lado donde empieza la ropa (en partes de la imagen)
   g.uniform4f(U.Y,...(cel?[.52,.572,.735,-.1]:[.47,.53,.735,.235]));mide();listo=1;cv.style.opacity=1;};
  const T0=performance.now();let ult=0,baja=0;addEventListener('scroll',()=>{baja=performance.now();},{passive:true});window.FWSala={t:null};

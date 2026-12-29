@@ -38,8 +38,8 @@ body,body.tbf{background:transparent}
 .conf div,.conf a,.chip{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 footer{background:rgba(20,16,32,.45)}
 .pn{background:rgba(12,10,19,.78);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%)}
-.pv{background:#0a0810 linear-gradient(rgba(8,6,13,.8),rgba(8,6,13,.8)),url(sala/m-on.webp?v=4) center/cover no-repeat}
-@media (min-width:760px){.pv{background-image:linear-gradient(rgba(8,6,13,.8),rgba(8,6,13,.8)),url(sala/d-on.webp?v=4)}.grid{gap:18px 16px}}
+.pv{background:#0a0810 linear-gradient(rgba(8,6,13,.8),rgba(8,6,13,.8)),url(sala/m-on.webp?v=5) center/cover no-repeat}
+@media (min-width:760px){.pv{background-image:linear-gradient(rgba(8,6,13,.8),rgba(8,6,13,.8)),url(sala/d-on.webp?v=5)}.grid{gap:18px 16px}}
 @media (max-width:759px){.card .sw{gap:3px;margin-left:5px;margin-right:0}.card .sw-i{width:28px}}
 
 /* más rápida: solo se dibujan las prendas que están cerca de la pantalla, y el vidrio con desenfoque se queda solo en las barras */
